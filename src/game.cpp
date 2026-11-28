@@ -59,7 +59,7 @@ static const IVector2 gBlockPositions[] = {
 	{ 448, 256 },
 };
 
-static Rectangle GenerateDest(void)
+Rectangle Game::GenerateRenderDest(void)
 {
 	Rectangle result{};
 
@@ -74,7 +74,7 @@ static Rectangle GenerateDest(void)
 	return result;
 }
 
-int Game::Run(void)
+int Game::Init(void)
 {
 	SetTraceLogLevel(LOG_DEBUG);
 
@@ -86,43 +86,42 @@ int Game::Run(void)
 	SetTargetFPS(60);
 	SetWindowState(FLAG_WINDOW_RESIZABLE);
 
-	Player player{};
-	player.position = {100, 100};
-	gGame->level.actors.push_back(std::make_shared<Player>(Player(player)));
+	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
 
 	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
 		IVector2 pos = gBlockPositions[i];
-		gGame->level.solids.push_back(std::make_shared<GroundTile>(pos));
+		level.solids.push_back(std::make_shared<GroundTile>(pos));
 	}
 
-	Texture bg0 = gGame->resman.GetTexture("backgrounds/level1-0");
-	Texture bg1 = gGame->resman.GetTexture("backgrounds/level1-1");
-	Texture bg2 = gGame->resman.GetTexture("backgrounds/level1-2");
-	Texture bg3 = gGame->resman.GetTexture("backgrounds/level1-3");
+	renderTarget = LoadRenderTexture(WIDTH, HEIGHT);
+	renderDest = GenerateRenderDest();
+	renderSource.x = 0;
+	renderSource.y = HEIGHT;
+	renderSource.width = WIDTH;
+	renderSource.height = -HEIGHT;
 
-	bool drawDebugBoxes = false;
+	return 0;
+}
 
-	RenderTexture target = LoadRenderTexture(WIDTH, HEIGHT);
-	Rectangle dest = GenerateDest();
-	Rectangle source{};
-
-	source.x = 0;
-	source.y = HEIGHT;
-	source.width = WIDTH;
-	source.height = -HEIGHT;
+int Game::Run(void)
+{
+	Texture bg0 = resman.GetTexture("backgrounds/level1-0");
+	Texture bg1 = resman.GetTexture("backgrounds/level1-1");
+	Texture bg2 = resman.GetTexture("backgrounds/level1-2");
+	Texture bg3 = resman.GetTexture("backgrounds/level1-3");
 
 	while (!WindowShouldClose()) {
 		if (IsWindowResized()) {
-			dest = GenerateDest();
+			renderDest = GenerateRenderDest();
 		}
 
-		gGame->level.Update(GetFrameTime());
+		level.Update(GetFrameTime());
 
 		if (IsKeyPressed(KEY_F1)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}
 
-		BeginTextureMode(target);
+		BeginTextureMode(renderTarget);
 		ClearBackground(BLACK);
 
 		DrawTexture(bg0, 0, 0, WHITE);
@@ -130,21 +129,21 @@ int Game::Run(void)
 		DrawTexture(bg2, 0, 0, WHITE);
 		DrawTexture(bg3, 0, 0, WHITE);
 
-		for (auto &actor : gGame->level.actors) {
+		for (auto &actor : level.actors) {
 			actor->Draw();
 		}
 
-		for (auto &solid : gGame->level.solids) {
+		for (auto &solid : level.solids) {
 			solid->Draw();
 		}
 
 		if (drawDebugBoxes) {
-			for (auto &actor : gGame->level.actors) {
+			for (auto &actor : level.actors) {
 				Rectangle rec = actor->GetHitboxTranslated().AsRec();
 				DrawRectangleLinesEx(rec, 1.0f, RED);
 			}
 
-			for (auto &solid : gGame->level.solids) {
+			for (auto &solid : level.solids) {
 				Rectangle rec = solid->GetHitboxTranslated().AsRec();
 				DrawRectangleLinesEx(rec, 1.0f, BLUE);
 			}
@@ -153,11 +152,17 @@ int Game::Run(void)
 
 		BeginDrawing();
 		ClearBackground(BLACK);
-		DrawTexturePro(target.texture, source, dest, Vector2{}, 0.0f, WHITE);
-		DrawText(TextFormat("FPS: %i", GetFPS()), 10, 10, 20, BLACK);
+		DrawTexturePro(renderTarget.texture, renderSource, renderDest, Vector2{}, 0.0f, WHITE);
+		DrawText(TextFormat("FPS: %i", GetFPS()), renderDest.x + 10, renderDest.y + 10, 20, BLACK);
 		EndDrawing();
 	}
 
+	return 0;
+}
+
+int Game::Deinit(void)
+{
+	/* do nothing */
 	return 0;
 }
 

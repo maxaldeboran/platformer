@@ -11,7 +11,7 @@ public:
 	bool isLanded = false;
 	bool isJumpControlled = false;
 
-	Player(void);
+	Player(IVector2 position);
 	void Update(float dt) override;
 	void Draw(void) override;
 	bool IsRiding(const Solid &solid) override;

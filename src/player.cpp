@@ -8,14 +8,13 @@
 
 namespace Plat {
 
-Player::Player(void) {
+Player::Player(IVector2 pos) {
 	TraceLog(LOG_INFO, "player constructor");
 	hitbox = Aabb{.lo = {-12, -23}, .hi = {11, 0}};
-
-	isLanded = (velocity.y >= 0.0f && CollideAt(gGame->level.solids, position + IVector2{0, 1}));
-
 	walkTexture = gGame->resman.GetTexture("player");
 	idleTexture = gGame->resman.GetTexture("playerIDLE");
+
+	position = pos;
 }
 
 void Player::Draw(void) {
@@ -126,20 +125,18 @@ void Player::Update(float dt) {
 
 	bool wasWalking = isWalking;
 
-	if (velocity.x > EPSILON) {
-		isSpriteFlipX = false;
-		isWalking = true;
-	} else if (velocity.x < -EPSILON) {
-		isSpriteFlipX = true;
-		isWalking = true;
-	} else if (isLanded) {
-		isWalking = false;
-	}
+	isWalking = !(isLanded && velocity.x < EPSILON &&  velocity.x > -EPSILON);
 
 	if (isWalking != wasWalking) {
 		animationTime = 0.0f;
 	} else {
 		animationTime += dt;
+	}
+
+	if (velocity.x >= EPSILON) {
+		isSpriteFlipX = false;
+	} else if (velocity.x <= -EPSILON) {
+		isSpriteFlipX = true;
 	}
 }
 
