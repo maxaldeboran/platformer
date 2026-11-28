@@ -1,5 +1,7 @@
 #include "game.h"
 
+#include <cmath>
+
 #include "player.h"
 #include "groundtile.h"
 
@@ -57,16 +59,32 @@ static const IVector2 gBlockPositions[] = {
 	{ 448, 256 },
 };
 
+static Rectangle GenerateDest(void)
+{
+	Rectangle result{};
+
+	float w = GetScreenWidth();
+	float h = GetScreenHeight();
+
+	result.width = fminf(w, h * Game::WIDTH / Game::HEIGHT);
+	result.height = fminf(h, w * Game::HEIGHT / Game::WIDTH);
+	result.x = (w - result.width) * 0.5f;
+	result.y = (h - result.height) * 0.5f;
+
+	return result;
+}
+
 int Game::Run(void)
 {
 	SetTraceLogLevel(LOG_DEBUG);
 
-	InitWindow(512, 288, "Hello World");
+	InitWindow(WIDTH * 2, HEIGHT * 2, "Hello World");
 	if (!IsWindowReady()) {
 		TraceLog(LOG_FATAL, "Failed to initialize the window");
 	}
 
 	SetTargetFPS(60);
+	SetWindowState(FLAG_WINDOW_RESIZABLE);
 
 	Player player{};
 	player.position = {100, 100};
@@ -84,15 +102,28 @@ int Game::Run(void)
 
 	bool drawDebugBoxes = false;
 
+	RenderTexture target = LoadRenderTexture(WIDTH, HEIGHT);
+	Rectangle dest = GenerateDest();
+	Rectangle source{};
+
+	source.x = 0;
+	source.y = HEIGHT;
+	source.width = WIDTH;
+	source.height = -HEIGHT;
+
 	while (!WindowShouldClose()) {
+		if (IsWindowResized()) {
+			dest = GenerateDest();
+		}
+
 		gGame->level.Update(GetFrameTime());
 
 		if (IsKeyPressed(KEY_F1)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}
 
-		BeginDrawing();
-		ClearBackground(WHITE);
+		BeginTextureMode(target);
+		ClearBackground(BLACK);
 
 		DrawTexture(bg0, 0, 0, WHITE);
 		DrawTexture(bg1, 0, 0, WHITE);
@@ -112,13 +143,18 @@ int Game::Run(void)
 				Rectangle rec = actor->GetHitboxTranslated().AsRec();
 				DrawRectangleLinesEx(rec, 1.0f, RED);
 			}
+
 			for (auto &solid : gGame->level.solids) {
 				Rectangle rec = solid->GetHitboxTranslated().AsRec();
 				DrawRectangleLinesEx(rec, 1.0f, BLUE);
 			}
 		}
+		EndTextureMode();
 
-		DrawText(TextFormat("%i", GetFPS()), 10, 10, 20, BLACK);
+		BeginDrawing();
+		ClearBackground(BLACK);
+		DrawTexturePro(target.texture, source, dest, Vector2{}, 0.0f, WHITE);
+		DrawText(TextFormat("FPS: %i", GetFPS()), 10, 10, 20, BLACK);
 		EndDrawing();
 	}
 

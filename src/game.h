@@ -12,6 +12,8 @@ namespace Plat {
 
 class Game {
 public:
+	static constexpr int WIDTH = 512;
+	static constexpr int HEIGHT = 288;
 	int Run(void);
 
 	ResMan resman;
