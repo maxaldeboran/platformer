@@ -12,6 +12,12 @@ void Solid::Update(float dt)
 	(void)dt;
 }
 
+/* default virtual method impl */
+void Solid::Draw(void)
+{
+	/* do nothing */
+}
+
 static bool OverlapCheck(Solid *solid, std::shared_ptr<Actor> &actor)
 {
 	return AabbsOverlap(solid->GetHitboxTranslated(), actor->GetHitboxTranslated());

@@ -10,6 +10,7 @@ OBJS=\
      obj/solid.o \
      obj/level.o \
      obj/player.o \
+     obj/groundtile.o \
      obj/main.o
 
 .PHONY: all clean cleanraylib cleanall

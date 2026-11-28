@@ -1,0 +1,22 @@
+#ifndef PLAT_GROUNDTILE_H_
+#define PLAT_GROUNDTILE_H_
+
+#include <string>
+
+#include "solid.h"
+
+namespace Plat {
+
+class GroundTile : public Solid {
+public:
+	GroundTile(IVector2 position, std::string tileSet = "default", int tileId = 0);
+	void Draw(void) override;
+
+private:
+	Texture tilesTexture;
+	Rectangle source;
+};
+
+} // namespace Plat
+
+#endif // PLAT_GROUNDTILE_H_

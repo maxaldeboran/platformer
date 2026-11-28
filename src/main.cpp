@@ -7,6 +7,7 @@
 #include "globals.h"
 #include "player.h"
 #include "solid.h"
+#include "groundtile.h"
 #include "util.h"
 
 static const IVector2 gBlockPositions[] = {
@@ -79,10 +80,8 @@ int main(void)
 	Plat::gGame->level.actors.push_back(std::make_shared<Plat::Player>(Plat::Player(player)));
 
 	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
-		Plat::Solid solid{};
-		solid.position = gBlockPositions[i];
-		solid.hitbox.hi = {31, 31};
-		Plat::gGame->level.solids.push_back(std::make_shared<Plat::Solid>(solid));
+		IVector2 pos = gBlockPositions[i];
+		Plat::gGame->level.solids.push_back(std::make_shared<Plat::GroundTile>(pos));
 	}
 
 	Texture bg0 = Plat::gGame->resman.GetTexture("backgrounds/level1-0");
@@ -90,8 +89,14 @@ int main(void)
 	Texture bg2 = Plat::gGame->resman.GetTexture("backgrounds/level1-2");
 	Texture bg3 = Plat::gGame->resman.GetTexture("backgrounds/level1-3");
 
+	bool drawDebugBoxes = false;
+
 	while (!WindowShouldClose()) {
 		Plat::gGame->level.Update(GetFrameTime());
+
+		if (IsKeyPressed(KEY_F1)) {
+			drawDebugBoxes = !drawDebugBoxes;
+		}
 
 		BeginDrawing();
 		ClearBackground(WHITE);
@@ -105,13 +110,19 @@ int main(void)
 			actor->Draw();
 		}
 
-		for (auto &actor : Plat::gGame->level.actors) {
-			Rectangle rec = actor->GetHitboxTranslated().AsRec();
-			DrawRectangleLinesEx(rec, 1.0f, RED);
-		}
 		for (auto &solid : Plat::gGame->level.solids) {
-			Rectangle rec = solid->GetHitboxTranslated().AsRec();
-			DrawRectangleLinesEx(rec, 1.0f, BLUE);
+			solid->Draw();
+		}
+
+		if (drawDebugBoxes) {
+			for (auto &actor : Plat::gGame->level.actors) {
+				Rectangle rec = actor->GetHitboxTranslated().AsRec();
+				DrawRectangleLinesEx(rec, 1.0f, RED);
+			}
+			for (auto &solid : Plat::gGame->level.solids) {
+				Rectangle rec = solid->GetHitboxTranslated().AsRec();
+				DrawRectangleLinesEx(rec, 1.0f, BLUE);
+			}
 		}
 
 		DrawText(TextFormat("%i", GetFPS()), 10, 10, 20, BLACK);

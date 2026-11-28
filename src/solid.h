@@ -22,6 +22,7 @@ public:
 	void Move(float x, float y);
 
 	virtual void Update(float dt);
+	virtual void Draw(void);
 private:
 	bool shouldDelete = false;
 	float xRemainder = 0.0f, yRemainder = 0.0f;
