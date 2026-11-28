@@ -1,6 +1,6 @@
 #include "groundtile.h"
 
-#include "globals.h"
+#include "game.h"
 
 namespace Plat {
 

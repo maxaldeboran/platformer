@@ -4,7 +4,7 @@
 
 #include <raylib.h>
 
-#include "globals.h"
+#include "game.h"
 
 namespace Plat {
 

@@ -1,5 +1,5 @@
-#ifndef PLAT_GLOBALS_H_
-#define PLAT_GLOBALS_H_
+#ifndef PLAT_GAME_H_
+#define PLAT_GAME_H_
 
 #include <memory>
 #include <vector>
@@ -12,6 +12,8 @@ namespace Plat {
 
 class Game {
 public:
+	int Run(void);
+
 	ResMan resman;
 	Level level;
 };
@@ -20,4 +22,4 @@ extern Game *gGame;
 
 } // namespace Plat
 
-#endif // PLAT_GLOBALS_H_
+#endif // PLAT_GAME_H_

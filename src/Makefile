@@ -4,7 +4,7 @@ CXXFLAGS=-std=c++23 -Wall -Wextra -pedantic-errors -I$(RAYLIB_SRC) -ggdb
 LIBS=-lm -lX11
 
 OBJS=\
-     obj/globals.o \
+     obj/game.o \
      obj/resman.o \
      obj/actor.o \
      obj/solid.o \

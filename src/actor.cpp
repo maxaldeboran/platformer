@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-#include "globals.h"
+#include "game.h"
 
 namespace Plat {
 
