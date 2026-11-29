@@ -24,6 +24,7 @@ public:
 	std::list<std::shared_ptr<Solid>> solids;
 
 	std::vector<BackgroundLayer> bgLayers;
+	Aabb cameraBounds{};
 	Vector2 cameraPosition{0, 0};
 	Vector2 gravity{0, 288*5}; /* reference constant acceleration */
 	Vector2 wind{0, 0}; /* reference constant velocity */

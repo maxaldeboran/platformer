@@ -34,21 +34,26 @@ void Level::Update(float dt) {
 
 	cameraPosition.x = gGame->playerPosition.x - Game::WIDTH / 2;
 	cameraPosition.y = gGame->playerPosition.y - Game::HEIGHT / 2 - 16;
+
+	Aabb camPosLimits = cameraBounds;
+	camPosLimits.hi -= IVector2{Game::WIDTH, Game::HEIGHT};
+	cameraPosition.x = fmaxf(camPosLimits.lo.x, fminf(cameraPosition.x, camPosLimits.hi.x));
+	cameraPosition.y = fmaxf(camPosLimits.lo.y, fminf(cameraPosition.y, camPosLimits.hi.y));
 }
 
 void Level::Draw(void) {
 	for (const auto &bgLayer : bgLayers) {
-		float ox = cameraPosition.x * bgLayer.parallaxFactor.x;
-		float oy = cameraPosition.y * bgLayer.parallaxFactor.y;
+		float scrollX = cameraPosition.x * bgLayer.parallaxFactor.x;
+		float scrollY = cameraPosition.y * bgLayer.parallaxFactor.y;
 		int loopX = 0;
 		int loopY = 0;
 
 		if (bgLayer.loopX) {
-			loopX = floorf(ox / bgLayer.texture.width);
+			loopX = floorf(scrollX / bgLayer.texture.width);
 		}
 
 		if (bgLayer.loopY) {
-			loopY = floorf(oy / bgLayer.texture.height);
+			loopY = floorf(scrollY / bgLayer.texture.height);
 		}
 
 		int n = bgLayer.loopX ? 2 : 1;
@@ -56,8 +61,8 @@ void Level::Draw(void) {
 
 		for (int i = 0; i < n; i++) {
 			for (int j = 0; j < m; j++) {
-				float x = -ox + bgLayer.texture.width * (loopX + i);
-				float y = -oy + bgLayer.texture.height * (loopY + j);
+				float x = -scrollX + bgLayer.texture.width * (loopX + i);
+				float y = -scrollY + bgLayer.texture.height * (loopY + j);
 
 				DrawTexture(bgLayer.texture, x, y, WHITE);
 			}

@@ -94,6 +94,7 @@ int Game::Init(void)
 	renderSource.width = WIDTH;
 	renderSource.height = -HEIGHT;
 
+	level.cameraBounds = { {0, 0}, {Game::WIDTH, Game::HEIGHT} };
 	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
 
 	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
