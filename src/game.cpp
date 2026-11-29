@@ -86,12 +86,6 @@ int Game::Init(void)
 	SetTargetFPS(60);
 	SetWindowState(FLAG_WINDOW_RESIZABLE);
 
-	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
-
-	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
-		IVector2 pos = gBlockPositions[i];
-		level.solids.push_back(std::make_shared<GroundTile>(pos));
-	}
 
 	renderTarget = LoadRenderTexture(WIDTH, HEIGHT);
 	renderDest = GenerateRenderDest();
@@ -100,54 +94,38 @@ int Game::Init(void)
 	renderSource.width = WIDTH;
 	renderSource.height = -HEIGHT;
 
+	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
+
+	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
+		IVector2 pos = gBlockPositions[i];
+		level.solids.push_back(std::make_shared<GroundTile>(pos, "level1", 1));
+	}
+
+	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-0")});
+	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-1")});
+	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-2")});
+	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-3")});
+
 	return 0;
 }
 
 int Game::Run(void)
 {
-	Texture bg0 = resman.GetTexture("backgrounds/level1-0");
-	Texture bg1 = resman.GetTexture("backgrounds/level1-1");
-	Texture bg2 = resman.GetTexture("backgrounds/level1-2");
-	Texture bg3 = resman.GetTexture("backgrounds/level1-3");
-
 	while (!WindowShouldClose()) {
 		if (IsWindowResized()) {
 			renderDest = GenerateRenderDest();
 		}
 
-		level.Update(GetFrameTime());
-
 		if (IsKeyPressed(KEY_F1)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}
 
+		level.Update(GetFrameTime());
+
 		BeginTextureMode(renderTarget);
 		ClearBackground(BLACK);
 
-		DrawTexture(bg0, 0, 0, WHITE);
-		DrawTexture(bg1, 0, 0, WHITE);
-		DrawTexture(bg2, 0, 0, WHITE);
-		DrawTexture(bg3, 0, 0, WHITE);
-
-		for (auto &actor : level.actors) {
-			actor->Draw();
-		}
-
-		for (auto &solid : level.solids) {
-			solid->Draw();
-		}
-
-		if (drawDebugBoxes) {
-			for (auto &actor : level.actors) {
-				Rectangle rec = actor->GetHitboxTranslated().AsRec();
-				DrawRectangleLinesEx(rec, 1.0f, RED);
-			}
-
-			for (auto &solid : level.solids) {
-				Rectangle rec = solid->GetHitboxTranslated().AsRec();
-				DrawRectangleLinesEx(rec, 1.0f, BLUE);
-			}
-		}
+		gGame->level.Draw();
 		EndTextureMode();
 
 		BeginDrawing();

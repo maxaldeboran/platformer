@@ -16,6 +16,7 @@ class Game {
 public:
 	static constexpr int WIDTH = 512;
 	static constexpr int HEIGHT = 288;
+	bool drawDebugBoxes = false;
 
 	ResMan resman;
 	Level level;
@@ -27,7 +28,6 @@ private:
 	RenderTexture renderTarget{};
 	Rectangle renderDest{};
 	Rectangle renderSource{};
-	bool drawDebugBoxes = false;
 
 	Rectangle GenerateRenderDest(void);
 };
