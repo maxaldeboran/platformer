@@ -17,6 +17,7 @@ public:
 	static constexpr int WIDTH = 512;
 	static constexpr int HEIGHT = 288;
 	bool drawDebugBoxes = false;
+	IVector2 playerPosition{};
 
 	ResMan resman;
 	Level level;

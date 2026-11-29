@@ -1,8 +1,24 @@
 #include "level.h"
 
+#include <cmath>
+
 #include "game.h"
 
 namespace Plat {
+
+void Level::AddGroundTile(IVector2 pos, std::string tileSet = "default", int tileId = 0) {
+	solids.push_back(std::make_shared<GroundTile>(pos, tileSet, tileId));
+}
+
+void Level::AddBackgroundLayer(std::string bg, Vector2 parallaxFactor, bool loopX, bool loopY)
+{
+	BackgroundLayer bgLayer{};
+	bgLayer.texture = gGame->resman.GetTexture("backgrounds/" + bg);
+	bgLayer.parallaxFactor = parallaxFactor;
+	bgLayer.loopX = loopX;
+	bgLayer.loopY = loopY;
+	bgLayers.push_back(bgLayer);
+}
 
 void Level::Update(float dt) {
 	for (auto &actor : actors) {
@@ -15,11 +31,37 @@ void Level::Update(float dt) {
 
 	actors.remove_if([](std::shared_ptr<Actor> &a){ return a->ShouldDelete(); });
 	solids.remove_if([](std::shared_ptr<Solid> &s){ return s->ShouldDelete(); });
+
+	cameraPosition.x = gGame->playerPosition.x - Game::WIDTH / 2;
+	cameraPosition.y = gGame->playerPosition.y - Game::HEIGHT / 2 - 16;
 }
 
 void Level::Draw(void) {
-	for (auto &bgLayer : bgLayers) {
-		DrawTexture(bgLayer.texture, 0, 0, WHITE);
+	for (const auto &bgLayer : bgLayers) {
+		float ox = cameraPosition.x * bgLayer.parallaxFactor.x;
+		float oy = cameraPosition.y * bgLayer.parallaxFactor.y;
+		int loopX = 0;
+		int loopY = 0;
+
+		if (bgLayer.loopX) {
+			loopX = floorf(ox / bgLayer.texture.width);
+		}
+
+		if (bgLayer.loopY) {
+			loopY = floorf(oy / bgLayer.texture.height);
+		}
+
+		int n = bgLayer.loopX ? 2 : 1;
+		int m = bgLayer.loopY ? 2 : 1;
+
+		for (int i = 0; i < n; i++) {
+			for (int j = 0; j < m; j++) {
+				float x = -ox + bgLayer.texture.width * (loopX + i);
+				float y = -oy + bgLayer.texture.height * (loopY + j);
+
+				DrawTexture(bgLayer.texture, x, y, WHITE);
+			}
+		}
 	}
 
 	Camera2D camera{};

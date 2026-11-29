@@ -97,14 +97,13 @@ int Game::Init(void)
 	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
 
 	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
-		IVector2 pos = gBlockPositions[i];
-		level.solids.push_back(std::make_shared<GroundTile>(pos, "level1", 1));
+		level.AddGroundTile(gBlockPositions[i], "level1", 1);
 	}
 
-	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-0")});
-	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-1")});
-	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-2")});
-	level.bgLayers.push_back(BackgroundLayer{resman.GetTexture("backgrounds/level1-3")});
+	level.AddBackgroundLayer("level1-0");
+	level.AddBackgroundLayer("level1-1", Vector2{1.0f / 9.0f, 1.0f / 9.0f});
+	level.AddBackgroundLayer("level1-2", Vector2{1.0f / 6.0f, 1.0f / 6.0f});
+	level.AddBackgroundLayer("level1-3", Vector2{1.0f / 3.0f, 1.0f / 3.0f});
 
 	return 0;
 }
