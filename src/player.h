@@ -7,7 +7,7 @@ namespace Plat {
 
 class Player : public virtual Actor {
 public:
-	Vector2 velocity{0, 0};
+	Vector2 velocity{};
 	bool isLanded = false;
 	bool isJumpControlled = false;
 
@@ -16,8 +16,7 @@ public:
 	void Draw(void) override;
 	bool IsRiding(const Solid &solid) override;
 private:
-	Texture walkTexture{};
-	Texture idleTexture{};
+	Texture playerTexture{};
 	float animationTime = 0.0f;
 	bool isSpriteFlipX = false;
 	bool isWalking = false;

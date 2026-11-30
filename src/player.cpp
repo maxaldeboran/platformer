@@ -10,9 +10,8 @@ namespace Plat {
 
 Player::Player(IVector2 pos) {
 	TraceLog(LOG_INFO, "player constructor");
-	hitbox = Aabb{.lo = {-12, -23}, .hi = {11, 0}};
-	walkTexture = gGame->resman.GetTexture("player");
-	idleTexture = gGame->resman.GetTexture("playerIDLE");
+	hitbox = Aabb{.lo = {-12, -24}, .hi = {12, 0}};
+	playerTexture = gGame->resman.GetTexture("Player");
 
 	position = pos;
 }
@@ -20,27 +19,28 @@ Player::Player(IVector2 pos) {
 void Player::Draw(void) {
 	Rectangle dest{};
 	Rectangle source{};
-	Texture texture{};
 
 	int frames = 1;
+	int frameOffset = 0;
 	float frameTime = 1.0f;
 
-	dest.y = 8;
 	dest.width = 64;
 	dest.height = 64;
 	if (!isWalking) {
-		dest.x = 0;
-		texture = idleTexture;
+		dest.x = 5;
+		dest.y = 8;
 		frames = 27;
+		frameOffset = 16;
 		frameTime = 0.2f;
 	} else {
-		dest.x = 3;
-		texture = walkTexture;
+		dest.x = 4;
+		dest.y = 8;
 		frames = 16;
+		frameOffset = 0;
 		frameTime = 0.06f;
 	}
 
-	int frame = (int)(animationTime / frameTime) % frames;
+	int frame = (int)(animationTime / frameTime) % frames + frameOffset;
 	source.x = 128 * (frame % 4);
 	source.y = 128 * (frame / 4);
 	source.width = 128;
@@ -51,10 +51,10 @@ void Player::Draw(void) {
 		source.width *= -1;
 	}
 
-	dest.x = position.x - 32 + dest.x;
-	dest.y = position.y - 64 + dest.y;
+	dest.x += position.x - 32;
+	dest.y += position.y - 64;
 
-	DrawTexturePro(texture, source, dest, Vector2{}, 0.0f, WHITE);
+	DrawTexturePro(playerTexture, source, dest, Vector2{}, 0.0f, WHITE);
 }
 
 void Player::Update(float dt) {
@@ -138,6 +138,8 @@ void Player::Update(float dt) {
 	} else if (velocity.x <= -EPSILON) {
 		isSpriteFlipX = true;
 	}
+
+	gGame->playerPosition = position;
 }
 
 bool Player::IsRiding(const Solid &solid)

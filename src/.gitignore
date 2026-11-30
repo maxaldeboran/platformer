@@ -3,6 +3,9 @@
 *.swo
 *~
 
+# Ignore GIMP files
+*.xcf
+
 # Ignore thumbnails created by windows
 Thumbs.db
 
