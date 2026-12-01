@@ -3,6 +3,12 @@
 
 #include <raylib.h>
 
+struct Sprite {
+	Texture texture;
+	Rectangle source;
+	Rectangle dest;
+};
+
 constexpr float EPSILON = 0.000001f;
 
 constexpr int Sign(int x) {

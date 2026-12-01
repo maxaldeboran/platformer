@@ -7,58 +7,6 @@
 
 namespace Plat {
 
-static const IVector2 gBlockPositions[] = {
-	{ 0, 0 },
-	{ 0, 32 },
-	{ 0, 64 },
-	{ 0, 96 },
-	{ 0, 128 },
-	{ 0, 160 },
-	{ 0, 192 },
-	{ 0, 224 },
-	{ 0, 256 },
-
-	{ 480, 0 },
-	{ 480, 32 },
-	{ 480, 64 },
-	{ 480, 96 },
-	{ 480, 128 },
-	{ 480, 160 },
-	{ 480, 192 },
-	{ 480, 224 },
-	{ 480, 256 },
-
-	{ 32,  0 },
-	{ 64,  0 },
-	{ 96,  0 },
-	{ 128, 0 },
-	{ 160, 0 },
-	{ 192, 0 },
-	{ 224, 0 },
-	{ 256, 0 },
-	{ 288, 0 },
-	{ 320, 0 },
-	{ 352, 0 },
-	{ 384, 0 },
-	{ 416, 0 },
-	{ 448, 0 },
-
-	{ 32,  256 },
-	{ 64,  256 },
-	{ 96,  256 },
-	{ 128, 256 },
-	{ 160, 256 },
-	{ 192, 256 },
-	{ 224, 256 },
-	{ 256, 256 },
-	{ 288, 256 },
-	{ 320, 256 },
-	{ 352, 256 },
-	{ 384, 256 },
-	{ 416, 256 },
-	{ 448, 256 },
-};
-
 Rectangle Game::GenerateRenderDest(void)
 {
 	Rectangle result{};
@@ -74,6 +22,34 @@ Rectangle Game::GenerateRenderDest(void)
 	return result;
 }
 
+static void MakeLevel1(Level &level)
+{
+	level = Level();
+
+	int tileWidth = 80;
+	int tileHeight = 9;
+
+	level.cameraBounds = { {0, Game::HEIGHT - tileHeight * 32}, {tileWidth * 32, Game::HEIGHT} };
+	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
+
+	level.AddBackgroundLayer("level1-0");
+	level.AddBackgroundLayer("level1-1", Vector2{1.0f / 9.0f, 1.0f / 9.0f});
+	level.AddBackgroundLayer("level1-2", Vector2{1.0f / 6.0f, 1.0f / 6.0f});
+	level.AddBackgroundLayer("level1-3", Vector2{1.0f / 3.0f, 1.0f / 3.0f});
+
+	/* ground */
+	for (int i = 0; i < tileWidth; i++) {
+		level.AddGroundTile({32 * i, 224}, "level1", 1);
+		level.AddGroundTile({32 * i, 256}, "level1", 2);
+	}
+
+	/* off camera vertical borders */
+	for (int i = 0; i < tileHeight + 10; i++) {
+		level.AddGroundTile({-32,            256 - i * 32}, "level1", 0);
+		level.AddGroundTile({tileWidth * 32, 256 - i * 32}, "level1", 0);
+	}
+}
+
 int Game::Init(void)
 {
 	SetTraceLogLevel(LOG_DEBUG);
@@ -86,7 +62,6 @@ int Game::Init(void)
 	SetTargetFPS(60);
 	SetWindowState(FLAG_WINDOW_RESIZABLE);
 
-
 	renderTarget = LoadRenderTexture(WIDTH, HEIGHT);
 	renderDest = GenerateRenderDest();
 	renderSource.x = 0;
@@ -94,17 +69,7 @@ int Game::Init(void)
 	renderSource.width = WIDTH;
 	renderSource.height = -HEIGHT;
 
-	level.cameraBounds = { {0, 0}, {Game::WIDTH, Game::HEIGHT} };
-	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
-
-	for (size_t i = 0; i < sizeof(gBlockPositions) / sizeof(*gBlockPositions); i++) {
-		level.AddGroundTile(gBlockPositions[i], "level1", 1);
-	}
-
-	level.AddBackgroundLayer("level1-0");
-	level.AddBackgroundLayer("level1-1", Vector2{1.0f / 9.0f, 1.0f / 9.0f});
-	level.AddBackgroundLayer("level1-2", Vector2{1.0f / 6.0f, 1.0f / 6.0f});
-	level.AddBackgroundLayer("level1-3", Vector2{1.0f / 3.0f, 1.0f / 3.0f});
+	MakeLevel1(level);
 
 	return 0;
 }
