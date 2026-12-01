@@ -96,7 +96,7 @@ int Game::Run(void)
 		BeginDrawing();
 		ClearBackground(BLACK);
 		DrawTexturePro(renderTarget.texture, renderSource, renderDest, Vector2{}, 0.0f, WHITE);
-		DrawText(TextFormat("FPS: %i", GetFPS()), renderDest.x + 10, renderDest.y + 10, 20, BLACK);
+		// DrawText(TextFormat("FPS: %i", GetFPS()), renderDest.x + 10, renderDest.y + 10, 20, BLACK);
 		EndDrawing();
 	}
 
