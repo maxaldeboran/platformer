@@ -2,7 +2,7 @@
 
 A platformer game made for a school project.
 
-![assets/screenshot.png]
+![A screenshot form the game](assets/screenshot.png)
 
 ## Quick start
 
