@@ -19,7 +19,8 @@ public:
 
 	enum class Scene {
 		MainMenu = 0,
-		Level = 1,
+		Level,
+		PauseMenu,
 	};
 
 	Scene scene = Scene::MainMenu;

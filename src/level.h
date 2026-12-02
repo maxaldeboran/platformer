@@ -32,6 +32,7 @@ public:
 
 	void GenerateTestLevel(void);
 
+	void Clear(void);
 	void AddGroundTile(IVector2 pos, std::string tileSet, int tileId);
 	void AddBgTile(IVector2 pos, std::string tileSet, int tileId);
 	void AddBgSprite(Sprite spr);

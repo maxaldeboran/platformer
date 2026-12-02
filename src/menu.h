@@ -9,8 +9,10 @@ namespace Plat {
 
 class Menu {
 public:
-	void LoadTitleScreen(void);
+	void LoadMainMenu(void);
+	void LoadPauseMenu(void);
 
+	void Reset(void);
 	void Update(float dt);
 	void Draw(void);
 private:

@@ -15,7 +15,7 @@ public:
 
 private:
 	std::vector<Texture2D> textures{};
-	std::map<std::string, Texture2D *> textureMap{};
+	std::map<std::string, int> textureIndexMap{};
 
 	bool EnsureTextureLoaded(std::string name);
 };

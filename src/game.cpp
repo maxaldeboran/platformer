@@ -31,6 +31,8 @@ int Game::Init(void)
 		TraceLog(LOG_FATAL, "Failed to initialize the window");
 	}
 
+	SetExitKey(KEY_NULL);
+
 	SetTargetFPS(60);
 	SetWindowState(FLAG_WINDOW_RESIZABLE);
 
@@ -41,7 +43,7 @@ int Game::Init(void)
 	renderSource.width = WIDTH;
 	renderSource.height = -HEIGHT;
 
-	menu.LoadTitleScreen();
+	menu.LoadMainMenu();
 
 	return 0;
 }
@@ -62,15 +64,28 @@ int Game::Run(void)
 		Scene sceneToDo = scene;
 
 		switch (sceneToDo) {
-			case Scene::MainMenu: menu.Update(dt);  break;
-			case Scene::Level:    level.Update(dt); break;
+			case Scene::MainMenu:
+			case Scene::PauseMenu:
+				menu.Update(dt);
+				break;
+			case Scene::Level:
+				level.Update(dt);
+				break;
 		}
 
 		BeginTextureMode(renderTarget);
 		ClearBackground(BLACK);
 		switch (sceneToDo) {
-			case Scene::MainMenu: menu.Draw();  break;
-			case Scene::Level:    level.Draw(); break;
+			case Scene::MainMenu:
+				menu.Draw();
+				break;
+			case Scene::Level:
+				level.Draw();
+				break;
+			case Scene::PauseMenu:
+				level.Draw();
+				DrawRectangle(0, 0, WIDTH, HEIGHT, Color{0, 0, 0, 128});
+				menu.Draw();
 		}
 		EndTextureMode();
 

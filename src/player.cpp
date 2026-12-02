@@ -9,7 +9,7 @@
 namespace Plat {
 
 Player::Player(IVector2 pos) {
-	TraceLog(LOG_INFO, "player constructor");
+	TraceLog(LOG_DEBUG, "player constructor");
 	hitbox = Aabb{.lo = {-12, -24}, .hi = {12, 0}};
 	playerTexture = gGame->resman.GetTexture("Player");
 

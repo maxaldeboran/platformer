@@ -9,9 +9,21 @@
 
 namespace Plat {
 
+void Level::Clear(void) {
+	actors.clear();
+	solids.clear();
+
+	bgLayers.clear();
+	bgSprites.clear();
+	cameraBounds = {{0, 0}, {0, 0}};
+	cameraPosition = {0, 0};
+	gravity = {0, 288*5}; /* reference constant acceleration */
+	wind = {0, 0}; /* reference constant velocity */
+}
+
 void Level::GenerateTestLevel(void)
 {
-	(*this) = Level();
+	Clear();
 
 	int tileWidth = 80;
 	int tileHeight = 9;
@@ -79,6 +91,11 @@ void Level::AddBackgroundLayer(std::string bg, Vector2 parallaxFactor, bool loop
 }
 
 void Level::Update(float dt) {
+	if (IsKeyPressed(KEY_ESCAPE)) {
+		gGame->menu.LoadPauseMenu();
+		gGame->scene = Game::Scene::PauseMenu;
+	}
+
 	for (auto &actor : actors) {
 		actor->Update(dt);
 	}

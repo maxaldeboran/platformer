@@ -6,11 +6,23 @@
 
 namespace Plat {
 
-void Menu::LoadTitleScreen(void) {
+void Menu::Reset(void) {
 	items.clear();
+	selectedItem = 0;
+}
+
+void Menu::LoadMainMenu(void) {
+	Reset();
 
 	items.emplace_back("Play", "play");
 	items.emplace_back("Quit", "quit");
+}
+
+void Menu::LoadPauseMenu(void) {
+	Reset();
+
+	items.emplace_back("Resume", "unpause");
+	items.emplace_back("Main Menu", "mainmenu");
 }
 
 void Menu::Update(float dt) {
@@ -32,7 +44,7 @@ void Menu::Update(float dt) {
 		} while (items[selectedItem].disabled && selectedItem != startItem);
 	}
 
-	if (IsKeyPressed(KEY_J) && !items[selectedItem].disabled) {
+	if ((IsKeyPressed(KEY_J) || IsKeyPressed(KEY_ENTER)) && !items[selectedItem].disabled) {
 		HandleCommand(items[selectedItem].command);
 	}
 }
@@ -58,6 +70,13 @@ void Menu::HandleCommand(std::string_view cmd) {
 		gGame->scene = Game::Scene::Level;
 	} else if (cmd.starts_with("quit")) {
 		gGame->quit = true;
+	} else if (cmd.starts_with("unpause")) {
+		if (gGame->scene == Game::Scene::PauseMenu) {
+			gGame->scene = Game::Scene::Level;
+		}
+	} else if (cmd.starts_with("mainmenu")) {
+		LoadMainMenu();
+		gGame->scene = Game::Scene::MainMenu;
 	}
 }
 
