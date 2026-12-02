@@ -2,9 +2,44 @@
 
 #include <cmath>
 
+#include "pugixml.hpp"
+
 #include "game.h"
+#include "player.h"
 
 namespace Plat {
+
+void Level::GenerateTestLevel(void)
+{
+	(*this) = Level();
+
+	int tileWidth = 80;
+	int tileHeight = 9;
+
+	cameraBounds = { {0, Game::HEIGHT - tileHeight * 32}, {tileWidth * 32, Game::HEIGHT} };
+	actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
+
+	AddBackgroundLayer("level1-0");
+	AddBackgroundLayer("level1-1", Vector2{1.0f / 9.0f, 1.0f / 9.0f});
+	AddBackgroundLayer("level1-2", Vector2{1.0f / 6.0f, 1.0f / 6.0f});
+	AddBackgroundLayer("level1-3", Vector2{1.0f / 3.0f, 1.0f / 3.0f});
+
+	// AddBackgroundLayer("tutorialloc0");
+	// AddBackgroundLayer("tutorialloc1", Vector2{1.0f / 9.0f, 1.0f / 9.0f});
+	// AddBackgroundLayer("tutorialloc2", Vector2{1.0f / 6.0f, 1.0f / 6.0f});
+
+	/* ground */
+	for (int i = 0; i < tileWidth; i++) {
+		AddGroundTile({32 * i, 224}, "level1", 1);
+		AddGroundTile({32 * i, 256}, "level1", 2);
+	}
+
+	/* off camera vertical borders */
+	for (int i = 0; i < tileHeight + 10; i++) {
+		AddGroundTile({-32,            256 - i * 32}, "level1", 0);
+		AddGroundTile({tileWidth * 32, 256 - i * 32}, "level1", 0);
+	}
+}
 
 void Level::AddGroundTile(IVector2 pos, std::string tileSet, int tileId) {
 	solids.push_back(std::make_shared<GroundTile>(pos, tileSet, tileId));
@@ -25,10 +60,10 @@ void Level::AddBgTile(IVector2 pos, std::string tileSet, int tileId) {
 	s.dest.width = 32;
 	s.dest.height = 32;
 
-	AddSprite(s);
+	AddBgSprite(s);
 }
 
-void Level::AddSprite(Sprite spr)
+void Level::AddBgSprite(Sprite spr)
 {
 	bgSprites.push_back(spr);
 }

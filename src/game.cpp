@@ -14,40 +14,12 @@ Rectangle Game::GenerateRenderDest(void)
 	float w = GetScreenWidth();
 	float h = GetScreenHeight();
 
-	result.width = fminf(w, h * Game::WIDTH / Game::HEIGHT);
-	result.height = fminf(h, w * Game::HEIGHT / Game::WIDTH);
+	result.width = fminf(w, h * ((float)Game::WIDTH / Game::HEIGHT));
+	result.height = fminf(h, w * ((float)Game::HEIGHT / Game::WIDTH));
 	result.x = (w - result.width) * 0.5f;
 	result.y = (h - result.height) * 0.5f;
 
 	return result;
-}
-
-static void MakeLevel1(Level &level)
-{
-	level = Level();
-
-	int tileWidth = 80;
-	int tileHeight = 9;
-
-	level.cameraBounds = { {0, Game::HEIGHT - tileHeight * 32}, {tileWidth * 32, Game::HEIGHT} };
-	level.actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
-
-	level.AddBackgroundLayer("level1-0");
-	level.AddBackgroundLayer("level1-1", Vector2{1.0f / 9.0f, 1.0f / 9.0f});
-	level.AddBackgroundLayer("level1-2", Vector2{1.0f / 6.0f, 1.0f / 6.0f});
-	level.AddBackgroundLayer("level1-3", Vector2{1.0f / 3.0f, 1.0f / 3.0f});
-
-	/* ground */
-	for (int i = 0; i < tileWidth; i++) {
-		level.AddGroundTile({32 * i, 224}, "level1", 1);
-		level.AddGroundTile({32 * i, 256}, "level1", 2);
-	}
-
-	/* off camera vertical borders */
-	for (int i = 0; i < tileHeight + 10; i++) {
-		level.AddGroundTile({-32,            256 - i * 32}, "level1", 0);
-		level.AddGroundTile({tileWidth * 32, 256 - i * 32}, "level1", 0);
-	}
 }
 
 int Game::Init(void)
@@ -69,14 +41,14 @@ int Game::Init(void)
 	renderSource.width = WIDTH;
 	renderSource.height = -HEIGHT;
 
-	MakeLevel1(level);
+	menu.LoadTitleScreen();
 
 	return 0;
 }
 
 int Game::Run(void)
 {
-	while (!WindowShouldClose()) {
+	while (!WindowShouldClose() && !quit) {
 		if (IsWindowResized()) {
 			renderDest = GenerateRenderDest();
 		}
@@ -85,12 +57,21 @@ int Game::Run(void)
 			drawDebugBoxes = !drawDebugBoxes;
 		}
 
-		level.Update(GetFrameTime());
+		float dt = GetFrameTime();
+
+		Scene sceneToDo = scene;
+
+		switch (sceneToDo) {
+			case Scene::MainMenu: menu.Update(dt);  break;
+			case Scene::Level:    level.Update(dt); break;
+		}
 
 		BeginTextureMode(renderTarget);
 		ClearBackground(BLACK);
-
-		gGame->level.Draw();
+		switch (sceneToDo) {
+			case Scene::MainMenu: menu.Draw();  break;
+			case Scene::Level:    level.Draw(); break;
+		}
 		EndTextureMode();
 
 		BeginDrawing();

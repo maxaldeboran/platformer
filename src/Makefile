@@ -4,11 +4,13 @@ CXXFLAGS=-std=c++23 -Wall -Wextra -pedantic-errors -I$(RAYLIB_SRC) -ggdb -fsanit
 LIBS=-lm -lX11
 
 OBJS=\
+     obj/pugixml.o \
      obj/game.o \
      obj/resman.o \
+     obj/level.o \
+     obj/menu.o \
      obj/actor.o \
      obj/solid.o \
-     obj/level.o \
      obj/player.o \
      obj/groundtile.o \
      obj/main.o

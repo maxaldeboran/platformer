@@ -7,8 +7,8 @@
 #include <raylib.h>
 
 #include "resman.h"
-#include "solid.h"
 #include "level.h"
+#include "menu.h"
 
 namespace Plat {
 
@@ -16,11 +16,20 @@ class Game {
 public:
 	static constexpr int WIDTH = 512;
 	static constexpr int HEIGHT = 288;
+
+	enum class Scene {
+		MainMenu = 0,
+		Level = 1,
+	};
+
+	Scene scene = Scene::MainMenu;
 	bool drawDebugBoxes = false;
-	IVector2 playerPosition{};
+	bool quit = false;
+	IVector2 playerPosition{}; /* set from player object's methods */
 
 	ResMan resman;
 	Level level;
+	Menu menu;
 
 	int Init(void);
 	int Run(void);

@@ -30,9 +30,11 @@ public:
 	Vector2 gravity{0, 288*5}; /* reference constant acceleration */
 	Vector2 wind{0, 0}; /* reference constant velocity */
 
+	void GenerateTestLevel(void);
+
 	void AddGroundTile(IVector2 pos, std::string tileSet, int tileId);
 	void AddBgTile(IVector2 pos, std::string tileSet, int tileId);
-	void AddSprite(Sprite spr);
+	void AddBgSprite(Sprite spr);
 	void AddBackgroundLayer(std::string bg, Vector2 parallaxFactor = Vector2{}, bool loopX = true, bool loopY = false);
 	void Update(float dt);
 	void Draw(void);
