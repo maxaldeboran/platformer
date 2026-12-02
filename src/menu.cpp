@@ -50,18 +50,30 @@ void Menu::Update(float dt) {
 }
 
 void Menu::Draw(void) {
-
-	DrawText("This should be the menu", 20, 10, 10, WHITE);
-
+	Font font = gGame->resman.GetFont("old_style_11", 11);
 	int itemCount = items.size();
+
+	float em = font.baseSize; // font height
+	float lh = (int)(1.5f * em); // line height
+	float voff = (int)(0.5f * (lh - em) + 0.5f * (Game::HEIGHT - lh * itemCount)); // vertical offset
+
+	if (gGame->scene == Game::Scene::MainMenu) {
+		DrawTexture(gGame->resman.GetTexture("backgrounds/Menu"), 0, 0, WHITE);
+		voff += (int)(0.14f * Game::HEIGHT);
+	}
+
 	for (int i = 0; i < itemCount; i++) {
 		Color color = WHITE;
 		if (items[i].disabled) {
 			color = LIGHTGRAY;
 		}
-		DrawText(items[i].text.c_str(), 20, 30 + 10 * i, 10, color);
+		Vector2 measure = MeasureTextEx(font, items[i].text.c_str(), em, 1.0f);
+		float leftEdge = (int)(Game::WIDTH / 2.0f - 0.5f * measure.x);
+		if (selectedItem == i) {
+			DrawTextEx(font, ">", Vector2{leftEdge - em, voff + i*lh}, em, 1.0f, color);
+		}
+		DrawTextEx(font, items[i].text.c_str(), Vector2{leftEdge, voff + i*lh}, em, 1.0f, color);
 	}
-	DrawText(">", 10, 30 + 10 * selectedItem, 10, WHITE);
 }
 
 void Menu::HandleCommand(std::string_view cmd) {

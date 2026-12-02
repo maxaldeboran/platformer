@@ -11,6 +11,15 @@ Texture2D ResMan::GetTexture(std::string name)
 	return textures[textureIndexMap[name]];
 }
 
+Font ResMan::GetFont(std::string name, int baseSize)
+{
+	if (!EnsureFontLoaded(name, baseSize)) {
+		return Font{};
+	}
+
+	return fonts[fontIndexMap[name]];
+}
+
 bool ResMan::EnsureTextureLoaded(std::string name)
 {
 	if (textureIndexMap.contains(name)) {
@@ -22,6 +31,21 @@ bool ResMan::EnsureTextureLoaded(std::string name)
 	int index = textures.size();
 	textures.push_back(texture);
 	textureIndexMap[name] = index;
+
+	return true;
+}
+
+bool ResMan::EnsureFontLoaded(std::string name, int baseSize)
+{
+	if (fontIndexMap.contains(name)) {
+		return true;
+	}
+
+	std::string path = "resources/fonts/" + name + ".ttf";
+	Font font = LoadFontEx(path.c_str(), baseSize, NULL, 0);
+	int index = fonts.size();
+	fonts.push_back(font);
+	fontIndexMap[name] = index;
 
 	return true;
 }
