@@ -29,7 +29,7 @@ bool Level::StoreInFile(std::string levelName) {
 
 	f << "<level";
 	f << " cameraBounds=\"" << cameraBounds.lo.x << " " << cameraBounds.lo.y
-		<< cameraBounds.hi.x << " " << cameraBounds.hi.y << "\"";
+		<< " " << cameraBounds.hi.x << " " << cameraBounds.hi.y << "\"";
 	f << ">" << "\n";
 
 	for (auto layer : bgLayers) {
