@@ -8,6 +8,7 @@
 
 #include "resman.h"
 #include "level.h"
+#include "editor.h"
 #include "menu.h"
 
 namespace Plat {
@@ -17,10 +18,13 @@ public:
 	static constexpr int WIDTH = 512;
 	static constexpr int HEIGHT = 288;
 
+	constexpr float GetScale(void);
+
 	enum class Scene {
 		MainMenu = 0,
 		Level,
 		PauseMenu,
+		Editor,
 	};
 
 	Scene scene = Scene::MainMenu;
@@ -30,6 +34,7 @@ public:
 
 	ResMan resman;
 	Level level;
+	Editor editor;
 	Menu menu;
 
 	int Init(void);
@@ -43,6 +48,10 @@ private:
 
 	Rectangle GenerateRenderDest(void);
 };
+
+constexpr float Game::GetScale(void) {
+	return renderDest.width / WIDTH;
+}
 
 extern Game *gGame;
 

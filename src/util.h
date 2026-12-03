@@ -19,6 +19,21 @@ constexpr int Sign(float x) {
 	return (x >= EPSILON) - (x <= -EPSILON);
 }
 
+constexpr Vector2 operator*(const float &lhs, const Vector2 &rhs)
+{
+	return Vector2{lhs * rhs.x, lhs * rhs.y};
+}
+
+constexpr Vector2 operator+(const Vector2 &lhs, const Vector2 &rhs)
+{
+	return Vector2{lhs.x + rhs.x, lhs.y + rhs.y};
+}
+
+constexpr Vector2 operator-(const Vector2 &lhs, const Vector2 &rhs)
+{
+	return Vector2{lhs.x - rhs.x, lhs.y - rhs.y};
+}
+
 struct IVector2 {
 	int x, y;
 };

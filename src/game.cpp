@@ -58,6 +58,10 @@ int Game::Run(void)
 			renderDest = GenerateRenderDest();
 		}
 
+		if (IsKeyPressed(KEY_F5)) {
+			scene = Scene::Editor;
+		}
+
 		if (IsKeyPressed(KEY_F9)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}
@@ -70,6 +74,9 @@ int Game::Run(void)
 			case Scene::Level:
 				level.Update(dt);
 				break;
+			case Scene::Editor:
+				editor.Update(dt);
+				break;
 		}
 
 		BeginTextureMode(renderTarget);
@@ -80,6 +87,9 @@ int Game::Run(void)
 				break;
 			case Scene::Level:
 				level.Draw();
+				break;
+			case Scene::Editor:
+				editor.Draw();
 				break;
 			case Scene::PauseMenu:
 				level.Draw();
