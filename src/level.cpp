@@ -59,10 +59,13 @@ void Level::AddGroundTile(IVector2 pos, std::string tileSet, int tileId) {
 void Level::AddBackgroundLayer(std::string bg, Vector2 parallaxFactor, bool loopX, bool loopY)
 {
 	BackgroundLayer bgLayer{};
+
 	bgLayer.texture = gGame->resman.GetTexture("backgrounds/" + bg);
 	bgLayer.parallaxFactor = parallaxFactor;
 	bgLayer.loopX = loopX;
 	bgLayer.loopY = loopY;
+	bgLayer.name = bg;
+
 	bgLayers.push_back(bgLayer);
 }
 

@@ -16,6 +16,7 @@ struct BackgroundLayer {
 	Vector2 parallaxFactor{};
 	bool loopX = true;
 	bool loopY = false;
+	std::string name;
 };
 
 class Level {
