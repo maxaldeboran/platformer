@@ -14,7 +14,6 @@ void Level::Clear(void) {
 	solids.clear();
 
 	bgLayers.clear();
-	bgSprites.clear();
 	cameraBounds = {{0, 0}, {0, 0}};
 	cameraPosition = {0, 0};
 	gravity = {0, 288*5}; /* reference constant acceleration */
@@ -55,29 +54,6 @@ void Level::GenerateTestLevel(void)
 
 void Level::AddGroundTile(IVector2 pos, std::string tileSet, int tileId) {
 	solids.push_back(std::make_shared<GroundTile>(pos, tileSet, tileId));
-}
-
-void Level::AddBgTile(IVector2 pos, std::string tileSet, int tileId) {
-	Sprite s{};
-	s.texture = gGame->resman.GetTexture("tilesets/" + tileSet);
-
-	float tileStep = (float)s.texture.width / 4;
-	s.source.x = tileStep * (tileId % 4);
-	s.source.y = tileStep * (tileId / 4);
-	s.source.width = tileStep;
-	s.source.height = tileStep;
-
-	s.dest.x = pos.x;
-	s.dest.y = pos.y;
-	s.dest.width = 32;
-	s.dest.height = 32;
-
-	AddBgSprite(s);
-}
-
-void Level::AddBgSprite(Sprite spr)
-{
-	bgSprites.push_back(spr);
 }
 
 void Level::AddBackgroundLayer(std::string bg, Vector2 parallaxFactor, bool loopX, bool loopY)
@@ -142,10 +118,6 @@ void Level::Draw(void) {
 				DrawTexture(bgLayer.texture, x, y, WHITE);
 			}
 		}
-	}
-
-	for (const auto &sprite : bgSprites) {
-		DrawTexturePro(sprite.texture, sprite.source, sprite.dest, Vector2{}, 0.0f, WHITE);
 	}
 
 	Camera2D camera{};
