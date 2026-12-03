@@ -11,10 +11,13 @@ class GroundTile : public Solid {
 public:
 	GroundTile(IVector2 position, std::string tileSet = "default", int tileId = 0);
 	void Draw(void) override;
+	std::string AsXml(void) override;
 
 private:
-	Texture tilesTexture;
-	Rectangle source;
+	Texture tilesTexture{};
+	std::string tileSet = "default";
+	int tileId = 0;
+	Rectangle source{};
 };
 
 } // namespace Plat

@@ -16,6 +16,14 @@ Player::Player(IVector2 pos) {
 	position = pos;
 }
 
+std::string Player::AsXml(void) {
+	std::string text = "";
+	text = text + "<player";
+	text = text + " position=\"" + std::to_string(position.x) + " " + std::to_string(position.y) + "\"";
+	text = text + "/>";
+	return text;
+}
+
 void Player::Draw(void) {
 	Rectangle dest{};
 	Rectangle source{};

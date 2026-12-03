@@ -2,6 +2,7 @@
 #define PLAT_ACTOR_H_
 
 #include <memory>
+#include <string>
 #include <list>
 
 #include "solid.h"
@@ -31,6 +32,7 @@ public:
 	virtual void Draw(void);
 	virtual bool IsRiding(const Solid &solid);
 	virtual void Squish(void);
+	virtual std::string AsXml(void);
 private:
 	bool shouldDelete = false;
 	float xRemainder = 0.0f, yRemainder = 0.0f;

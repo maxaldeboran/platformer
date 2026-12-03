@@ -15,6 +15,7 @@ public:
 	void Update(float dt) override;
 	void Draw(void) override;
 	bool IsRiding(const Solid &solid) override;
+	std::string AsXml(void) override;
 private:
 	Texture playerTexture{};
 	float animationTime = 0.0f;

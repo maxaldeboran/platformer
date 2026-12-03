@@ -23,6 +23,13 @@ static bool OverlapCheck(Solid *solid, std::shared_ptr<Actor> &actor)
 	return AabbsOverlap(solid->GetHitboxTranslated(), actor->GetHitboxTranslated());
 }
 
+/* default virtual method impl */
+std::string Solid::AsXml(void)
+{
+	/* not all solids should serialized so we don't do that by default */
+	return "";
+}
+
 void Solid::Move(float amountX, float amountY)
 {
 	xRemainder += amountX;

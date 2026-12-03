@@ -31,6 +31,13 @@ void Actor::Squish(void)
 	DeleteSelf();
 }
 
+/* default virtual method impl */
+std::string Actor::AsXml(void)
+{
+	/* not all actors should serialized so we don't do that by default */
+	return "";
+}
+
 bool Actor::CollideAt(const std::list<std::shared_ptr<Solid>> &solids, IVector2 position)
 {
 	Aabb box = hitbox.Translated(position);

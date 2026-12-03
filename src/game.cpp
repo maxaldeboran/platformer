@@ -62,6 +62,10 @@ int Game::Run(void)
 			scene = Scene::Editor;
 		}
 
+		if (IsKeyPressed(KEY_F6)) {
+			level.StoreInFile("test");
+		}
+
 		if (IsKeyPressed(KEY_F9)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}

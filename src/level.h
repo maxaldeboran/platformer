@@ -17,6 +17,8 @@ struct BackgroundLayer {
 	bool loopX = true;
 	bool loopY = false;
 	std::string name;
+
+	std::string AsXml(void);
 };
 
 class Level {
@@ -31,6 +33,7 @@ public:
 	Vector2 wind{0, 0}; /* reference constant velocity */
 
 	void GenerateTestLevel(void);
+	bool StoreInFile(std::string levelName);
 
 	void Clear(void);
 	void AddGroundTile(IVector2 pos, std::string tileSet, int tileId);

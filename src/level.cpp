@@ -1,5 +1,6 @@
 #include "level.h"
 
+#include <fstream>
 #include <cmath>
 
 #include "pugixml.hpp"
@@ -8,6 +9,51 @@
 #include "player.h"
 
 namespace Plat {
+
+std::string BackgroundLayer::AsXml(void) {
+	std::string text = "";
+	text = text + "<bglayer";
+	text = text + " name=\"" + name + "\"";
+	text = text + " parallaxFactor=\"" + std::to_string(parallaxFactor.x) + " " + std::to_string(parallaxFactor.y) + "\"";
+	text = text + "/>";
+	return text;
+}
+
+bool Level::StoreInFile(std::string levelName) {
+	std::string filepath = "resources/levels/" + levelName + ".xml";
+	std::ofstream f(filepath);
+
+	if (!f.is_open()) {
+		return false;
+	}
+
+	f << "<level";
+	f << " cameraBounds=\"" << cameraBounds.lo.x << " " << cameraBounds.lo.y
+		<< cameraBounds.hi.x << " " << cameraBounds.hi.y << "\"";
+	f << ">" << "\n";
+
+	for (auto layer : bgLayers) {
+		f << "\t" << layer.AsXml() << "\n";
+	}
+
+	for (auto solid : solids) {
+		std::string text = solid->AsXml();
+		if (!text.empty()) {
+			f << "\t" << text << "\n";
+		}
+	}
+
+	for (auto actor : actors) {
+		std::string text = actor->AsXml();
+		if (!text.empty()) {
+			f << "\t" << text << "\n";
+		}
+	}
+
+	f << "</level>\n";
+
+	return !f.fail();
+}
 
 void Level::Clear(void) {
 	actors.clear();

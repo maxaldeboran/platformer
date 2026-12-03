@@ -1,6 +1,7 @@
 #ifndef PLAT_SOLID_H_
 #define PLAT_SOLID_H_
 
+#include <string>
 #include "util.h"
 
 namespace Plat {
@@ -23,6 +24,7 @@ public:
 
 	virtual void Update(float dt);
 	virtual void Draw(void);
+	virtual std::string AsXml(void);
 private:
 	bool shouldDelete = false;
 	float xRemainder = 0.0f, yRemainder = 0.0f;
