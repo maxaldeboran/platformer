@@ -96,9 +96,17 @@ void Level::Update(float dt) {
 }
 
 void Level::Draw(void) {
+	Level::DrawBackgrounds(cameraPosition);
+	Level::DrawObjects(cameraPosition);
+	if (gGame->drawDebugBoxes) {
+		Level::DrawDebugBoxes(cameraPosition);
+	}
+}
+
+void Level::DrawBackgrounds(Vector2 camPos) {
 	for (const auto &bgLayer : bgLayers) {
-		float scrollX = cameraPosition.x * bgLayer.parallaxFactor.x;
-		float scrollY = cameraPosition.y * bgLayer.parallaxFactor.y;
+		float scrollX = camPos.x * bgLayer.parallaxFactor.x;
+		float scrollY = camPos.y * bgLayer.parallaxFactor.y;
 		int loopX = 0;
 		int loopY = 0;
 
@@ -122,9 +130,11 @@ void Level::Draw(void) {
 			}
 		}
 	}
+}
 
+void Level::DrawObjects(Vector2 camPos) {
 	Camera2D camera{};
-	camera.target = {cameraPosition.x, cameraPosition.y};
+	camera.target = {camPos.x, camPos.y};
 	camera.zoom = 1.0f;
 
 	BeginMode2D(camera);
@@ -135,17 +145,23 @@ void Level::Draw(void) {
 	for (auto &solid : solids) {
 		solid->Draw();
 	}
+	EndMode2D();
+}
 
-	if (gGame->drawDebugBoxes) {
-		for (auto &actor : actors) {
-			Rectangle rec = actor->GetHitboxTranslated().AsRec();
-			DrawRectangleLinesEx(rec, 1.0f, RED);
-		}
+void Level::DrawDebugBoxes(Vector2 camPos) {
+	Camera2D camera{};
+	camera.target = {camPos.x, camPos.y};
+	camera.zoom = 1.0f;
 
-		for (auto &solid : solids) {
-			Rectangle rec = solid->GetHitboxTranslated().AsRec();
-			DrawRectangleLinesEx(rec, 1.0f, BLUE);
-		}
+	BeginMode2D(camera);
+	for (auto &actor : actors) {
+		Rectangle rec = actor->GetHitboxTranslated().AsRec();
+		DrawRectangleLinesEx(rec, 1.0f, RED);
+	}
+
+	for (auto &solid : solids) {
+		Rectangle rec = solid->GetHitboxTranslated().AsRec();
+		DrawRectangleLinesEx(rec, 1.0f, BLUE);
 	}
 	EndMode2D();
 }

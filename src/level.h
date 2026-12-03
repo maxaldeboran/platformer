@@ -37,6 +37,9 @@ public:
 	void AddBackgroundLayer(std::string bg, Vector2 parallaxFactor = Vector2{}, bool loopX = true, bool loopY = false);
 	void Update(float dt);
 	void Draw(void);
+	void DrawBackgrounds(Vector2 camPos);
+	void DrawObjects(Vector2 camPos);
+	void DrawDebugBoxes(Vector2 camPos);
 };
 
 } // namespace Plat

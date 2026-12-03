@@ -51,17 +51,16 @@ int Game::Init(void)
 int Game::Run(void)
 {
 	while (!WindowShouldClose() && !quit) {
+		float dt = GetFrameTime();
+		Scene sceneToDo = scene;
+
 		if (IsWindowResized()) {
 			renderDest = GenerateRenderDest();
 		}
 
-		if (IsKeyPressed(KEY_F1)) {
+		if (IsKeyPressed(KEY_F9)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}
-
-		float dt = GetFrameTime();
-
-		Scene sceneToDo = scene;
 
 		switch (sceneToDo) {
 			case Scene::MainMenu:
