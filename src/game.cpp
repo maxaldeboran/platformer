@@ -105,6 +105,22 @@ int Game::Deinit(void)
 	return 0;
 }
 
+void Game::HandleCommand(std::string_view cmd) {
+	if (cmd.starts_with("play")) {
+		level.GenerateTestLevel();
+		scene = Game::Scene::Level;
+	} else if (cmd.starts_with("quit")) {
+		quit = true;
+	} else if (cmd.starts_with("unpause")) {
+		if (scene == Game::Scene::PauseMenu) {
+			scene = Game::Scene::Level;
+		}
+	} else if (cmd.starts_with("mainmenu")) {
+		menu.LoadMainMenu();
+		scene = Game::Scene::MainMenu;
+	}
+}
+
 Game *gGame;
 
 } // namespace Plat

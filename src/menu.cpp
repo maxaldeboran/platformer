@@ -45,7 +45,7 @@ void Menu::Update(float dt) {
 	}
 
 	if ((IsKeyPressed(KEY_J) || IsKeyPressed(KEY_ENTER)) && !items[selectedItem].disabled) {
-		HandleCommand(items[selectedItem].command);
+		gGame->HandleCommand(items[selectedItem].command);
 	}
 }
 
@@ -73,22 +73,6 @@ void Menu::Draw(void) {
 			DrawTextEx(font, ">", Vector2{leftEdge - em, voff + i*lh}, em, 1.0f, color);
 		}
 		DrawTextEx(font, items[i].text.c_str(), Vector2{leftEdge, voff + i*lh}, em, 1.0f, color);
-	}
-}
-
-void Menu::HandleCommand(std::string_view cmd) {
-	if (cmd.starts_with("play")) {
-		gGame->level.GenerateTestLevel();
-		gGame->scene = Game::Scene::Level;
-	} else if (cmd.starts_with("quit")) {
-		gGame->quit = true;
-	} else if (cmd.starts_with("unpause")) {
-		if (gGame->scene == Game::Scene::PauseMenu) {
-			gGame->scene = Game::Scene::Level;
-		}
-	} else if (cmd.starts_with("mainmenu")) {
-		LoadMainMenu();
-		gGame->scene = Game::Scene::MainMenu;
 	}
 }
 

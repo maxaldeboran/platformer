@@ -35,6 +35,7 @@ public:
 	int Init(void);
 	int Run(void);
 	int Deinit(void);
+	void HandleCommand(std::string_view cmd);
 private:
 	RenderTexture renderTarget{};
 	Rectangle renderDest{};

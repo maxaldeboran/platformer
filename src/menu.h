@@ -30,8 +30,6 @@ private:
 
 	int selectedItem = 0;
 	std::vector<Item> items;
-
-	void HandleCommand(std::string_view cmd);
 };
 
 } // namespace Plat
