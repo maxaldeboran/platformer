@@ -15,6 +15,8 @@ std::string BackgroundLayer::AsXml(void) {
 	text = text + "<bglayer";
 	text = text + " name=\"" + name + "\"";
 	text = text + " parallaxFactor=\"" + std::to_string(parallaxFactor.x) + " " + std::to_string(parallaxFactor.y) + "\"";
+	text = text + " loopX=\"" + (loopX ? "1" : "0") + "\"";
+	text = text + " loopY=\"" + (loopY ? "1" : "0") + "\"";
 	text = text + "/>";
 	return text;
 }
