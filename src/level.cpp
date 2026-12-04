@@ -170,6 +170,8 @@ void Level::GenerateTestLevel(void)
 		AddGroundTile({-32,            256 - i * 32}, "level1", 0);
 		AddGroundTile({tileWidth * 32, 256 - i * 32}, "level1", 0);
 	}
+
+	StoreInFile("test");
 }
 
 void Level::AddGroundTile(IVector2 pos, std::string tileSet, int tileId) {
@@ -187,6 +189,26 @@ void Level::AddBackgroundLayer(std::string bg, Vector2 parallaxFactor, bool loop
 	bgLayer.name = bg;
 
 	bgLayers.push_back(bgLayer);
+}
+
+std::shared_ptr<Actor> Level::GetActorAtPoint(IVector2 point) {
+	Aabb pointAabb = { point, point };
+	for (auto actor : actors) {
+		if (AabbsOverlap(actor->GetHitboxTranslated(), pointAabb)) {
+			return actor;
+		}
+	}
+	return nullptr;
+}
+
+std::shared_ptr<Solid> Level::GetSolidAtPoint(IVector2 point) {
+	Aabb pointAabb = { point, point };
+	for (auto solid : solids) {
+		if (AabbsOverlap(solid->GetHitboxTranslated(), pointAabb)) {
+			return solid;
+		}
+	}
+	return nullptr;
 }
 
 void Level::Update(float dt) {
@@ -282,6 +304,7 @@ void Level::DrawDebugBoxes(Vector2 camPos) {
 	for (auto &solid : solids) {
 		Rectangle rec = solid->GetHitboxTranslated().AsRec();
 		DrawRectangleLinesEx(rec, 1.0f, BLUE);
+		DrawRectangleLinesEx(gGame->level.cameraBounds.AsRec(), 1, MAGENTA);
 	}
 	EndMode2D();
 }

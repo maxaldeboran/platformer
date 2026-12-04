@@ -42,6 +42,9 @@ public:
 	void Clear(void);
 	void AddGroundTile(IVector2 pos, std::string tileSet, int tileId);
 	void AddBackgroundLayer(std::string bg, Vector2 parallaxFactor = Vector2{}, bool loopX = true, bool loopY = false);
+	std::shared_ptr<Actor> GetActorAtPoint(IVector2 point);
+	std::shared_ptr<Solid> GetSolidAtPoint(IVector2 point);
+
 	void Update(float dt);
 	void Draw(void);
 	void DrawBackgrounds(Vector2 camPos);

@@ -4,6 +4,31 @@
 
 namespace Plat {
 
+static void DrawTextOutline(const char *text, int x, int y, int size, Color color, Color outlineColor) {
+	for (int dx = -1; dx <= 1; dx++) {
+		for (int dy = -1; dy <= 1; dy++) {
+			if (dx == 0 && dy == 0) {
+				continue;
+			}
+			DrawText(text, x + dx, y + dy, size, outlineColor);
+		}
+	}
+	DrawText(text, x, y, size, color);
+}
+
+const char *Editor::GetModeText(void) {
+	switch (mode) {
+		case EditorMode::MoveView:         return "Look";
+		case EditorMode::MoveObjects:      return "Move";
+		case EditorMode::DeleteObjects:    return "Delete";
+		case EditorMode::MoveCameraBounds: return "Camera bounds";
+		case EditorMode::AddTiles:         return "Place tiles";
+		case EditorMode::EditTileSet:      return "Set tile set";
+	}
+
+	return "?";
+}
+
 void Editor::Update(float dt) {
 	(void)dt;
 
@@ -12,12 +37,43 @@ void Editor::Update(float dt) {
 	mousePosition.y = (int)mousePosition.y;
 
 	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-		clickPosition = mousePosition;
-		cameraPosAtClick = cameraPosition;
+		leftClickPosition = mousePosition;
+		cameraPosAtLeftClick = cameraPosition;
+	}
+
+	Vector2 mouseDeltaSinceLeftClick = mousePosition - leftClickPosition;
+
+	int snapMode = (mode == EditorMode::MoveObjects || mode == EditorMode::MoveCameraBounds || mode == EditorMode::AddTiles);
+	if (snapMode && snapToGrid) {
+		mouseDeltaSinceLeftClick.x -= (int)mouseDeltaSinceLeftClick.x % 32;
+		mouseDeltaSinceLeftClick.y -= (int)mouseDeltaSinceLeftClick.y % 32;
 	}
 
 	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-		cameraPosition = cameraPosAtClick - mousePosition + clickPosition;
+		cameraPosition = cameraPosAtLeftClick - mouseDeltaSinceLeftClick;
+	}
+
+	if (IsKeyPressed(KEY_ONE)) {
+		mode = EditorMode::MoveView;
+	}
+	if (IsKeyPressed(KEY_TWO)) {
+		mode = EditorMode::MoveObjects;
+	}
+	if (IsKeyPressed(KEY_THREE)) {
+		mode = EditorMode::AddTiles;
+	}
+	if (IsKeyPressed(KEY_FOUR)) {
+		mode = EditorMode::EditTileSet;
+	}
+	if (IsKeyPressed(KEY_FIVE)) {
+		mode = EditorMode::MoveCameraBounds;
+	}
+	if (IsKeyPressed(KEY_SIX)) {
+		mode = EditorMode::DeleteObjects;
+	}
+
+	if (IsKeyPressed(KEY_A)) {
+		snapToGrid = !snapToGrid;
 	}
 }
 
@@ -25,8 +81,8 @@ void Editor::Draw(void) {
 	ClearBackground(DARKGRAY);
 
 	int cellSize = 32;
-	int xlow = -((int)cameraPosition.x % cellSize);
-	int ylow = -((int)cameraPosition.y % cellSize);
+	int xlow = (-(int)cameraPosition.x % cellSize + cellSize) % cellSize;
+	int ylow = (-(int)cameraPosition.y % cellSize + cellSize) % cellSize;
 
 	for (int x = xlow; x < Game::WIDTH; x += cellSize) {
 		DrawLine(x, 0, x, Game::HEIGHT - 1, LIGHTGRAY);
@@ -38,6 +94,21 @@ void Editor::Draw(void) {
 
 	gGame->level.DrawObjects(cameraPosition);
 	gGame->level.DrawDebugBoxes(cameraPosition);
+
+	int line = 0;
+	int lh = 13;
+	DrawTextOutline(TextFormat("-* %s *-", GetModeText()), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	if (mode == EditorMode::MoveObjects
+			|| mode == EditorMode::MoveCameraBounds
+			|| mode == EditorMode::AddTiles) {
+		DrawTextOutline(TextFormat("Snapping: %s", snapToGrid ? "on" : "off"), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	}
+	if (mode == EditorMode::AddTiles || mode == EditorMode::EditTileSet) {
+		DrawTextOutline(TextFormat("Tile set: [%s]", tileOptions.tileSet.c_str()), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	}
+	if (mode == EditorMode::AddTiles) {
+		DrawTextOutline(TextFormat("Tile ID: %i", tileOptions.tileId), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	}
 }
 
 } // namespace Plat
