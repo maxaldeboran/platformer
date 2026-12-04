@@ -32,8 +32,12 @@ public:
 	Vector2 gravity{0, 288*5}; /* reference constant acceleration */
 	Vector2 wind{0, 0}; /* reference constant velocity */
 
+	std::string loadedLevel = "";
+	bool isLoadedSuccessfully = false;
+
 	void GenerateTestLevel(void);
 	bool StoreInFile(std::string levelName);
+	bool LoadFromFile(std::string levelName);
 
 	void Clear(void);
 	void AddGroundTile(IVector2 pos, std::string tileSet, int tileId);

@@ -2,6 +2,9 @@
 
 #include <fstream>
 #include <cmath>
+#include <cstring>
+#include <string_view>
+#include <sstream>
 
 #include "pugixml.hpp"
 
@@ -19,6 +22,75 @@ std::string BackgroundLayer::AsXml(void) {
 	text = text + " loopY=\"" + (loopY ? "1" : "0") + "\"";
 	text = text + "/>";
 	return text;
+}
+
+bool Level::LoadFromFile(std::string levelName) {
+	Clear();
+
+	loadedLevel = levelName;
+
+	if (levelName == "") {
+		isLoadedSuccessfully = false;
+		return false;
+	}
+
+	std::string filename = "resources/levels/" + levelName + ".xml";
+
+	pugi::xml_document doc;
+	pugi::xml_parse_result result = doc.load_file(filename.c_str());
+	if (!result) {
+		TraceLog(LOG_ERROR, "LEVEL: [%s] XML error while loading: %s", levelName, result.description());
+		isLoadedSuccessfully = false;
+		return false;
+	}
+
+	pugi::xml_node topNode = doc.first_child();
+
+	if (strcmp(topNode.name(), "level") != 0) {
+		TraceLog(LOG_ERROR, "LEVEL: [%s] Top level node is not `level'", levelName, result.description());
+		isLoadedSuccessfully = false;
+		return false;
+	}
+
+	std::istringstream strStream;
+
+	pugi::xml_attribute cameraBoundsAttr = topNode.attribute("cameraBounds");
+
+	if (!cameraBoundsAttr) {
+		TraceLog(LOG_WARNING, "LEVEL: [%s] camera bounds not set", levelName);
+	} else {
+		std::istringstream strStream = std::istringstream(cameraBoundsAttr.value());
+		strStream >> cameraBounds.lo.x >> cameraBounds.lo.y
+			>> cameraBounds.hi.x >> cameraBounds.hi.y;
+	}
+
+	for (pugi::xml_node node = topNode.first_child(); node; node = node.next_sibling()) {
+		std::string_view name = node.name();
+		if (name == "bglayer") {
+			std::string name = node.attribute("name").as_string("");
+			Vector2 parallaxFactor{};
+			strStream = std::istringstream(node.attribute("parallaxFactor").as_string("0 0"));
+			strStream >> parallaxFactor.x >> parallaxFactor.y;
+			bool loopX = node.attribute("loopX").as_int(0);
+			bool loopY = node.attribute("loopY").as_int(0);
+			AddBackgroundLayer(name, parallaxFactor, loopX, loopY);
+		} else if (name == "groundtile") {
+			IVector2 position{};
+			strStream = std::istringstream(node.attribute("position").as_string("0 0"));
+			strStream >> position.x >> position.y;
+			std::string tileSet = node.attribute("tileSet").as_string("default");
+			int tileId = node.attribute("tileId").as_int(0);
+			AddGroundTile(position, tileSet, tileId);
+		} else if (name == "player") {
+			IVector2 position{};
+			strStream = std::istringstream(node.attribute("position").as_string("0 0"));
+			strStream >> position.x >> position.y;
+			actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
+		}
+	}
+
+	isLoadedSuccessfully = false;
+	return false;
 }
 
 bool Level::StoreInFile(std::string levelName) {

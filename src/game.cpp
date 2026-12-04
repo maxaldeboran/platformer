@@ -66,6 +66,10 @@ int Game::Run(void)
 			level.StoreInFile("test");
 		}
 
+		if (IsKeyPressed(KEY_F7)) {
+			level.LoadFromFile("test");
+		}
+
 		if (IsKeyPressed(KEY_F9)) {
 			drawDebugBoxes = !drawDebugBoxes;
 		}
