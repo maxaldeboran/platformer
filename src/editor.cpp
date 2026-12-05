@@ -163,18 +163,28 @@ void Editor::Update(float dt) {
 				mouseWorldPos.y -= ((int)mouseWorldPos.y % 32 + 32) % 32;
 			}
 			if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-				gGame->level.cameraBounds.lo.x = mouseWorldPos.x;
-				gGame->level.cameraBounds.lo.y = mouseWorldPos.y;
+				if (mouseWorldPos.x < gGame->level.cameraBounds.hi.x) {
+					gGame->level.cameraBounds.lo.x = mouseWorldPos.x;
+				} else {
+					gGame->level.cameraBounds.lo.x = gGame->level.cameraBounds.hi.x;
+				}
+				if (mouseWorldPos.y < gGame->level.cameraBounds.hi.y) {
+					gGame->level.cameraBounds.lo.y = mouseWorldPos.y;
+				} else {
+					gGame->level.cameraBounds.lo.y = gGame->level.cameraBounds.hi.y;
+				}
 			}
 			if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-				gGame->level.cameraBounds.hi.x = mouseWorldPos.x - 1;
-				gGame->level.cameraBounds.hi.y = mouseWorldPos.y - 1;
-			}
-			if (gGame->level.cameraBounds.hi.x < gGame->level.cameraBounds.lo.x) {
-				gGame->level.cameraBounds.hi.x = gGame->level.cameraBounds.lo.x;
-			}
-			if (gGame->level.cameraBounds.hi.y < gGame->level.cameraBounds.lo.y) {
-				gGame->level.cameraBounds.hi.y = gGame->level.cameraBounds.lo.y;
+				if (mouseWorldPos.x > gGame->level.cameraBounds.lo.x) {
+					gGame->level.cameraBounds.hi.x = mouseWorldPos.x;
+				} else {
+					gGame->level.cameraBounds.hi.x = gGame->level.cameraBounds.lo.x;
+				}
+				if (mouseWorldPos.y > gGame->level.cameraBounds.lo.y) {
+					gGame->level.cameraBounds.hi.y = mouseWorldPos.y;
+				} else {
+					gGame->level.cameraBounds.hi.y = gGame->level.cameraBounds.lo.y;
+				}
 			}
 		}
 		break;
