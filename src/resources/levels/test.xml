@@ -201,5 +201,5 @@
 	<groundtile position="2560 -288" tileSet="level1" tileId="0"/>
 	<groundtile position="-32 -320" tileSet="level1" tileId="0"/>
 	<groundtile position="2560 -320" tileSet="level1" tileId="0"/>
-	<player position="100 100"/>
+	<player position="111 223"/>
 </level>

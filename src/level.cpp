@@ -82,7 +82,7 @@ bool Level::LoadFromFile(std::string levelName) {
 			IVector2 position{};
 			strStream = std::istringstream(node.attribute("position").as_string("0 0"));
 			strStream >> position.x >> position.y;
-			actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
+			actors.push_back(std::make_shared<Player>(position));
 		}
 	}
 
