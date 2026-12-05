@@ -46,6 +46,7 @@ public:
 	std::shared_ptr<Solid> GetSolidAtPoint(IVector2 point);
 
 	void Update(float dt);
+	void DeletionPass(void);
 	void Draw(void);
 	void DrawBackgrounds(Vector2 camPos);
 	void DrawObjects(Vector2 camPos);

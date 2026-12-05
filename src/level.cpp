@@ -229,9 +229,6 @@ void Level::Update(float dt) {
 		solid->Update(dt);
 	}
 
-	actors.remove_if([](std::shared_ptr<Actor> &a){ return a->ShouldDelete(); });
-	solids.remove_if([](std::shared_ptr<Solid> &s){ return s->ShouldDelete(); });
-
 	cameraPosition.x = gGame->playerPosition.x - Game::WIDTH / 2;
 	cameraPosition.y = gGame->playerPosition.y - Game::HEIGHT / 2 - 16;
 
@@ -239,6 +236,11 @@ void Level::Update(float dt) {
 	camPosLimits.hi -= IVector2{Game::WIDTH, Game::HEIGHT};
 	cameraPosition.x = fmaxf(camPosLimits.lo.x, fminf(cameraPosition.x, camPosLimits.hi.x));
 	cameraPosition.y = fmaxf(camPosLimits.lo.y, fminf(cameraPosition.y, camPosLimits.hi.y));
+}
+
+void Level::DeletionPass(void) {
+	actors.remove_if([](std::shared_ptr<Actor> &a){ return a->ShouldDelete(); });
+	solids.remove_if([](std::shared_ptr<Solid> &s){ return s->ShouldDelete(); });
 }
 
 void Level::Draw(void) {

@@ -62,7 +62,7 @@ void Editor::Update(float dt) {
 
 	Vector2 mouseDeltaSinceLeftClick = mousePosition - leftClickPosition;
 
-	int snapMode = (mode == EditorMode::MoveObjects || mode == EditorMode::MoveCameraBounds || mode == EditorMode::AddTiles);
+	int snapMode = (mode == EditorMode::MoveCameraBounds || mode == EditorMode::AddTiles);
 	if (snapMode && snapToGrid) {
 		mouseDeltaSinceLeftClick.x -= (int)mouseDeltaSinceLeftClick.x % 32;
 		mouseDeltaSinceLeftClick.y -= (int)mouseDeltaSinceLeftClick.y % 32;
@@ -87,21 +87,54 @@ void Editor::Update(float dt) {
 		break;
 	case EditorMode::MoveObjects:
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-			leftClickWorldPos = leftClickPosition + cameraPosition;
+			Vector2 leftClickWorldPos = leftClickPosition + cameraPosition;
 			IVector2 pos{};
 			pos.x = leftClickWorldPos.x;
 			pos.y = leftClickWorldPos.y;
 			selectedObject = GetObjectAtPoint(pos);
 			if (selectedObject.type != ObjectType::None) {
 				moveObject = true;
-				objectPosAtLeftClick = selectedObject.GetPosition();
 			}
 		}
 		if (moveObject) {
-			Vector2 pos = objectPosAtLeftClick + mouseDeltaSinceLeftClick;
+			Vector2 pos = mousePosition + cameraPosition;
+			if (snapToGrid) {
+				pos.x -= (int)pos.x % 32;
+				pos.y -= (int)pos.y % 32;
+			}
 			selectedObject.SetPosition(pos);
 		}
 		break;
+	case EditorMode::DeleteObjects:
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+			Vector2 leftClickWorldPos = leftClickPosition + cameraPosition;
+			IVector2 pos{};
+			pos.x = leftClickWorldPos.x;
+			pos.y = leftClickWorldPos.y;
+			selectedObject = GetObjectAtPoint(pos);
+			selectedObject.DeleteSelf();
+		}
+		break;
+	case EditorMode::AddTiles:
+		int scroll = GetMouseWheelMove();
+		tileOptions.tileId -= scroll;
+		if (tileOptions.tileId < 0) {
+			tileOptions.tileId = 0;
+		}
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+			Vector2 leftClickWorldPos = leftClickPosition + cameraPosition;
+			if (snapToGrid) {
+				leftClickWorldPos.x -= (int)leftClickWorldPos.x % 32;
+				leftClickWorldPos.y -= (int)leftClickWorldPos.y % 32;
+			}
+			IVector2 pos{};
+			pos.x = leftClickWorldPos.x;
+			pos.y = leftClickWorldPos.y;
+			Object overlappingObject = GetObjectAtPoint(pos);
+			if (overlappingObject.type == ObjectType::None) {
+				gGame->level.AddGroundTile(pos, tileOptions.tileSet, tileOptions.tileId);
+			}
+		}
 	}
 
 	if (IsKeyPressed(KEY_ONE)) {
@@ -114,18 +147,20 @@ void Editor::Update(float dt) {
 		mode = EditorMode::AddTiles;
 	}
 	if (IsKeyPressed(KEY_FOUR)) {
-		mode = EditorMode::EditTileSet;
-	}
-	if (IsKeyPressed(KEY_FIVE)) {
 		mode = EditorMode::MoveCameraBounds;
 	}
-	if (IsKeyPressed(KEY_SIX)) {
+	if (IsKeyPressed(KEY_T)) {
+		mode = EditorMode::EditTileSet;
+	}
+	if (IsKeyPressed(KEY_X)) {
 		mode = EditorMode::DeleteObjects;
 	}
 
 	if (IsKeyPressed(KEY_A)) {
 		snapToGrid = !snapToGrid;
 	}
+
+	gGame->level.DeletionPass();
 }
 
 void Editor::Draw(void) {
@@ -166,7 +201,7 @@ void Editor::Draw(void) {
 	mousePosition.y = (int)mousePosition.y;
 	mousePosition += cameraPosition;
 
-	const char *bottomText = TextFormat("-* %s *- x: %i, y: %i", GetModeText(), (int)mousePosition.x, (int)mousePosition.y);
+	const char *bottomText = TextFormat("-* %s *- | x: %i, y: %i", GetModeText(), (int)mousePosition.x, (int)mousePosition.y);
 	DrawTextOutline(bottomText, 5, Game::HEIGHT - 15, 10, WHITE, BLACK);
 }
 

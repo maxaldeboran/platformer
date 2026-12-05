@@ -73,6 +73,19 @@ private:
 				break;
 			}
 		}
+
+		constexpr void DeleteSelf(void) {
+			switch (type) {
+			case ObjectType::Solid:
+				solid->DeleteSelf();
+				break;
+			case ObjectType::Actor:
+				actor->DeleteSelf();
+				break;
+			case ObjectType::None:
+				break;
+			}
+		}
 	};
 
 	const char *GetModeText(void);
@@ -87,8 +100,6 @@ private:
 
 	Vector2 leftClickPosition{};
 	Vector2 cameraPosAtLeftClick{};
-	Vector2 objectPosAtLeftClick{};
-	Vector2 leftClickWorldPos{};
 	bool moveCamera = false;
 	bool moveObject = false;
 };
