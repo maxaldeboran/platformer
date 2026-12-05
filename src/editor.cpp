@@ -18,10 +18,10 @@ static void DrawTextOutline(const char *text, int x, int y, int size, Color colo
 
 const char *Editor::GetModeText(void) {
 	switch (mode) {
-		case EditorMode::MoveView:         return "Look";
-		case EditorMode::MoveObjects:      return "Move";
-		case EditorMode::DeleteObjects:    return "Delete";
-		case EditorMode::MoveCameraBounds: return "Camera bounds";
+		case EditorMode::MoveView:         return "Move view";
+		case EditorMode::MoveObjects:      return "Move objects";
+		case EditorMode::DeleteObjects:    return "Delete objects";
+		case EditorMode::MoveCameraBounds: return "Set camera bounds";
 		case EditorMode::AddTiles:         return "Place tiles";
 		case EditorMode::EditTileSet:      return "Set tile set";
 	}
@@ -29,16 +29,35 @@ const char *Editor::GetModeText(void) {
 	return "?";
 }
 
+Editor::Object Editor::GetObjectAtPoint(IVector2 point) {
+	Object result{};
+
+	std::shared_ptr<Solid> solid = gGame->level.GetSolidAtPoint(point);
+	if (solid != nullptr) {
+		result.type = ObjectType::Solid;
+		result.solid = solid;
+		return result;
+	}
+
+	std::shared_ptr<Actor> actor = gGame->level.GetActorAtPoint(point);
+	if (actor != nullptr) {
+		result.type = ObjectType::Actor;
+		result.actor = actor;
+		return result;
+	}
+
+	return result;
+}
+
 void Editor::Update(float dt) {
 	(void)dt;
 
-	Vector2 mousePosition = (1.0 / gGame->GetScale()) * GetMousePosition();
+	Vector2 mousePosition = (1.0 / gGame->GetScale()) * (GetMousePosition() - gGame->GetPosition());
 	mousePosition.x = (int)mousePosition.x;
 	mousePosition.y = (int)mousePosition.y;
 
 	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 		leftClickPosition = mousePosition;
-		cameraPosAtLeftClick = cameraPosition;
 	}
 
 	Vector2 mouseDeltaSinceLeftClick = mousePosition - leftClickPosition;
@@ -49,8 +68,40 @@ void Editor::Update(float dt) {
 		mouseDeltaSinceLeftClick.y -= (int)mouseDeltaSinceLeftClick.y % 32;
 	}
 
-	if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-		cameraPosition = cameraPosAtLeftClick - mouseDeltaSinceLeftClick;
+	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) || mode != EditorMode::MoveView) {
+		moveCamera = false;
+	}
+	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) || mode != EditorMode::MoveObjects) {
+		moveObject = false;
+	}
+
+	switch (mode) {
+	case EditorMode::MoveView:
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+			cameraPosAtLeftClick = cameraPosition;
+			moveCamera = true;
+		}
+		if (moveCamera) {
+			cameraPosition = cameraPosAtLeftClick - mouseDeltaSinceLeftClick;
+		}
+		break;
+	case EditorMode::MoveObjects:
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+			leftClickWorldPos = leftClickPosition + cameraPosition;
+			IVector2 pos{};
+			pos.x = leftClickWorldPos.x;
+			pos.y = leftClickWorldPos.y;
+			selectedObject = GetObjectAtPoint(pos);
+			if (selectedObject.type != ObjectType::None) {
+				moveObject = true;
+				objectPosAtLeftClick = selectedObject.GetPosition();
+			}
+		}
+		if (moveObject) {
+			Vector2 pos = objectPosAtLeftClick + mouseDeltaSinceLeftClick;
+			selectedObject.SetPosition(pos);
+		}
+		break;
 	}
 
 	if (IsKeyPressed(KEY_ONE)) {
@@ -88,7 +139,7 @@ void Editor::Draw(void) {
 		DrawLine(x, 0, x, Game::HEIGHT - 1, LIGHTGRAY);
 	}
 
-	for (int y = ylow; y <Game::HEIGHT; y += cellSize) {
+	for (int y = ylow; y < Game::HEIGHT; y += cellSize) {
 		DrawLine(0, y, Game::WIDTH - 1, y, LIGHTGRAY);
 	}
 
@@ -97,7 +148,7 @@ void Editor::Draw(void) {
 
 	int line = 0;
 	int lh = 13;
-	DrawTextOutline(TextFormat("-* %s *-", GetModeText()), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	DrawTextOutline(TextFormat("-* Level: [%s] *-", gGame->level.loadedLevel.c_str()), 5, 5+(line++)*lh, 10, WHITE, BLACK);
 	if (mode == EditorMode::MoveObjects
 			|| mode == EditorMode::MoveCameraBounds
 			|| mode == EditorMode::AddTiles) {
@@ -109,6 +160,14 @@ void Editor::Draw(void) {
 	if (mode == EditorMode::AddTiles) {
 		DrawTextOutline(TextFormat("Tile ID: %i", tileOptions.tileId), 5, 5+(line++)*lh, 10, WHITE, BLACK);
 	}
+
+	Vector2 mousePosition = (1.0 / gGame->GetScale()) * (GetMousePosition() - gGame->GetPosition());
+	mousePosition.x = (int)mousePosition.x;
+	mousePosition.y = (int)mousePosition.y;
+	mousePosition += cameraPosition;
+
+	const char *bottomText = TextFormat("-* %s *- x: %i, y: %i", GetModeText(), (int)mousePosition.x, (int)mousePosition.y);
+	DrawTextOutline(bottomText, 5, Game::HEIGHT - 15, 10, WHITE, BLACK);
 }
 
 } // namespace Plat

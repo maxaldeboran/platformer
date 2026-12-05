@@ -19,6 +19,7 @@ public:
 	static constexpr int HEIGHT = 288;
 
 	constexpr float GetScale(void);
+	constexpr Vector2 GetPosition(void);
 
 	enum class Scene {
 		MainMenu = 0,
@@ -51,6 +52,13 @@ private:
 
 constexpr float Game::GetScale(void) {
 	return renderDest.width / WIDTH;
+}
+
+constexpr Vector2 Game::GetPosition(void) {
+	Vector2 result{};
+	result.x = renderDest.x;
+	result.y = renderDest.y;
+	return result;
 }
 
 extern Game *gGame;

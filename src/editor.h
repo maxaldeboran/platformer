@@ -41,9 +41,42 @@ private:
 		ObjectType type;
 		std::shared_ptr<Solid> solid;
 		std::shared_ptr<Actor> actor;
+
+		constexpr Vector2 GetPosition(void) {
+			Vector2 result{};
+			switch (type) {
+			case ObjectType::Solid:
+				result.x = solid->position.x;
+				result.y = solid->position.y;
+				break;
+			case ObjectType::Actor:
+				result.x = actor->position.x;
+				result.y = actor->position.y;
+				break;
+			case ObjectType::None:
+				break;
+			}
+			return result;
+		}
+
+		constexpr void SetPosition(Vector2 pos) {
+			switch (type) {
+			case ObjectType::Solid:
+				solid->position.x = pos.x;
+				solid->position.y = pos.y;
+				break;
+			case ObjectType::Actor:
+				actor->position.x = pos.x;
+				actor->position.y = pos.y;
+				break;
+			case ObjectType::None:
+				break;
+			}
+		}
 	};
 
 	const char *GetModeText(void);
+	Object GetObjectAtPoint(IVector2 point);
 
 	EditorMode mode = EditorMode::MoveView;
 	bool snapToGrid = false;
@@ -53,9 +86,11 @@ private:
 	Vector2 cameraPosition{};
 
 	Vector2 leftClickPosition{};
-	Vector2 rightClickPosition{};
 	Vector2 cameraPosAtLeftClick{};
-	Vector2 cameraPosAtRightClick{};
+	Vector2 objectPosAtLeftClick{};
+	Vector2 leftClickWorldPos{};
+	bool moveCamera = false;
+	bool moveObject = false;
 };
 
 } // namespace Plat

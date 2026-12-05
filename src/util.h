@@ -34,6 +34,12 @@ constexpr Vector2 operator-(const Vector2 &lhs, const Vector2 &rhs)
 	return Vector2{lhs.x - rhs.x, lhs.y - rhs.y};
 }
 
+constexpr void operator+=(Vector2 &lhs, const Vector2 &rhs)
+{
+	lhs.x += rhs.x;
+	lhs.y += rhs.y;
+}
+
 struct IVector2 {
 	int x, y;
 };

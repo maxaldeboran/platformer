@@ -126,7 +126,11 @@ bool Level::StoreInFile(std::string levelName) {
 
 	f << "</level>\n";
 
-	return !f.fail();
+	if (!f.fail()) {
+		loadedLevel = levelName;
+	}
+
+	return f.fail();
 }
 
 void Level::Clear(void) {
@@ -147,7 +151,7 @@ void Level::GenerateTestLevel(void)
 	int tileWidth = 80;
 	int tileHeight = 9;
 
-	cameraBounds = { {0, Game::HEIGHT - tileHeight * 32}, {tileWidth * 32, Game::HEIGHT} };
+	cameraBounds = { {0, Game::HEIGHT - tileHeight * 32}, {tileWidth * 32 - 1, Game::HEIGHT - 1} };
 	actors.push_back(std::make_shared<Player>(IVector2{100, 100}));
 
 	AddBackgroundLayer("level1-0");
