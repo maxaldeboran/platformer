@@ -84,8 +84,8 @@ void Editor::Update(float dt) {
 
 	int snapMode = (mode == EditorMode::MoveObjects || mode == EditorMode::MoveCameraBounds || mode == EditorMode::AddTiles);
 	if (snapMode && snapToGrid) {
-		mouseDeltaSinceLeftClick.x -= (int)mouseDeltaSinceLeftClick.x % 32;
-		mouseDeltaSinceLeftClick.y -= (int)mouseDeltaSinceLeftClick.y % 32;
+		mouseDeltaSinceLeftClick.x -= ((int)mouseDeltaSinceLeftClick.x % 32 + 32) % 32;
+		mouseDeltaSinceLeftClick.y -= ((int)mouseDeltaSinceLeftClick.y % 32 + 32) % 32;
 	}
 
 	if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) || mode != EditorMode::MoveView) {
@@ -143,8 +143,8 @@ void Editor::Update(float dt) {
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 			Vector2 leftClickWorldPos = leftClickPosition + cameraPosition;
 			if (snapToGrid) {
-				leftClickWorldPos.x -= (int)leftClickWorldPos.x % 32;
-				leftClickWorldPos.y -= (int)leftClickWorldPos.y % 32;
+				leftClickWorldPos.x -= ((int)leftClickWorldPos.x % 32 + 32) % 32;
+				leftClickWorldPos.y -= ((int)leftClickWorldPos.y % 32 + 32) % 32;
 			}
 			IVector2 pos{};
 			pos.x = leftClickWorldPos.x;
@@ -152,6 +152,29 @@ void Editor::Update(float dt) {
 			Object overlappingObject = GetObjectAtPoint(pos);
 			if (overlappingObject.type == ObjectType::None) {
 				gGame->level.AddGroundTile(pos, tileOptions.tileSet, tileOptions.tileId);
+			}
+		}
+		break;
+	case EditorMode::MoveCameraBounds:
+		{
+			Vector2 mouseWorldPos = mousePosition + cameraPosition;
+			if (snapToGrid) {
+				mouseWorldPos.x -= ((int)mouseWorldPos.x % 32 + 32) % 32;
+				mouseWorldPos.y -= ((int)mouseWorldPos.y % 32 + 32) % 32;
+			}
+			if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+				gGame->level.cameraBounds.lo.x = mouseWorldPos.x;
+				gGame->level.cameraBounds.lo.y = mouseWorldPos.y;
+			}
+			if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+				gGame->level.cameraBounds.hi.x = mouseWorldPos.x - 1;
+				gGame->level.cameraBounds.hi.y = mouseWorldPos.y - 1;
+			}
+			if (gGame->level.cameraBounds.hi.x < gGame->level.cameraBounds.lo.x) {
+				gGame->level.cameraBounds.hi.x = gGame->level.cameraBounds.lo.x;
+			}
+			if (gGame->level.cameraBounds.hi.y < gGame->level.cameraBounds.lo.y) {
+				gGame->level.cameraBounds.hi.y = gGame->level.cameraBounds.lo.y;
 			}
 		}
 		break;
