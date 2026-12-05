@@ -100,6 +100,7 @@ private:
 
 	Vector2 leftClickPosition{};
 	Vector2 cameraPosAtLeftClick{};
+	Vector2 objectPosAtLeftClick{};
 	bool moveCamera = false;
 	bool moveObject = false;
 };

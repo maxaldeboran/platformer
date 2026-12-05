@@ -2,6 +2,18 @@
 
 #include "game.h"
 
+static void DoTextInput(std::string &text) {
+	int charPressed = 0;
+	while ((charPressed = GetCharPressed())) {
+		if (charPressed >= '!' && charPressed <= '~') {
+			text.push_back(charPressed);
+		}
+	}
+	if (IsKeyPressed(KEY_BACKSPACE) && !text.empty()) {
+		text.pop_back();
+	}
+}
+
 namespace Plat {
 
 static void DrawTextOutline(const char *text, int x, int y, int size, Color color, Color outlineColor) {
@@ -52,6 +64,14 @@ Editor::Object Editor::GetObjectAtPoint(IVector2 point) {
 void Editor::Update(float dt) {
 	(void)dt;
 
+	if (mode == EditorMode::EditTileSet) {
+		DoTextInput(tileOptions.tileSet);
+		if (IsKeyPressed(KEY_ENTER)) {
+			mode = EditorMode::AddTiles;
+		}
+		return;
+	}
+
 	Vector2 mousePosition = (1.0 / gGame->GetScale()) * (GetMousePosition() - gGame->GetPosition());
 	mousePosition.x = (int)mousePosition.x;
 	mousePosition.y = (int)mousePosition.y;
@@ -62,7 +82,7 @@ void Editor::Update(float dt) {
 
 	Vector2 mouseDeltaSinceLeftClick = mousePosition - leftClickPosition;
 
-	int snapMode = (mode == EditorMode::MoveCameraBounds || mode == EditorMode::AddTiles);
+	int snapMode = (mode == EditorMode::MoveObjects || mode == EditorMode::MoveCameraBounds || mode == EditorMode::AddTiles);
 	if (snapMode && snapToGrid) {
 		mouseDeltaSinceLeftClick.x -= (int)mouseDeltaSinceLeftClick.x % 32;
 		mouseDeltaSinceLeftClick.y -= (int)mouseDeltaSinceLeftClick.y % 32;
@@ -95,13 +115,10 @@ void Editor::Update(float dt) {
 			if (selectedObject.type != ObjectType::None) {
 				moveObject = true;
 			}
+			objectPosAtLeftClick = selectedObject.GetPosition();
 		}
 		if (moveObject) {
-			Vector2 pos = mousePosition + cameraPosition;
-			if (snapToGrid) {
-				pos.x -= (int)pos.x % 32;
-				pos.y -= (int)pos.y % 32;
-			}
+			Vector2 pos = objectPosAtLeftClick + mouseDeltaSinceLeftClick;
 			selectedObject.SetPosition(pos);
 		}
 		break;
@@ -116,8 +133,10 @@ void Editor::Update(float dt) {
 		}
 		break;
 	case EditorMode::AddTiles:
-		int scroll = GetMouseWheelMove();
-		tileOptions.tileId -= scroll;
+		{
+			int scroll = GetMouseWheelMove();
+			tileOptions.tileId -= scroll;
+		}
 		if (tileOptions.tileId < 0) {
 			tileOptions.tileId = 0;
 		}
@@ -135,6 +154,9 @@ void Editor::Update(float dt) {
 				gGame->level.AddGroundTile(pos, tileOptions.tileSet, tileOptions.tileId);
 			}
 		}
+		break;
+	case EditorMode::EditTileSet:
+		break;
 	}
 
 	if (IsKeyPressed(KEY_ONE)) {
