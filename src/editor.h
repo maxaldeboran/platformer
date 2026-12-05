@@ -24,6 +24,7 @@ private:
 		MoveCameraBounds,
 		AddTiles,
 		EditTileSet,
+		OpenLevel,
 	};
 
 	struct TileOptions {
@@ -92,7 +93,7 @@ private:
 	Object GetObjectAtPoint(IVector2 point);
 
 	EditorMode mode = EditorMode::MoveView;
-	bool snapToGrid = false;
+	bool snapToGrid = true;
 	Object selectedObject{};
 	TileOptions tileOptions{};
 
@@ -101,6 +102,7 @@ private:
 	Vector2 leftClickPosition{};
 	Vector2 cameraPosAtLeftClick{};
 	Vector2 objectPosAtLeftClick{};
+	std::string levelToOpen = "";
 	bool moveCamera = false;
 	bool moveObject = false;
 };

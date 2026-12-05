@@ -36,6 +36,7 @@ const char *Editor::GetModeText(void) {
 		case EditorMode::MoveCameraBounds: return "Set camera bounds";
 		case EditorMode::AddTiles:         return "Place tiles";
 		case EditorMode::EditTileSet:      return "Set tile set";
+		case EditorMode::OpenLevel:        return "Open level";
 	}
 
 	return "?";
@@ -68,6 +69,15 @@ void Editor::Update(float dt) {
 		DoTextInput(tileOptions.tileSet);
 		if (IsKeyPressed(KEY_ENTER)) {
 			mode = EditorMode::AddTiles;
+		}
+		return;
+	}
+
+	if (mode == EditorMode::OpenLevel) {
+		DoTextInput(levelToOpen);
+		if (IsKeyPressed(KEY_ENTER)) {
+			gGame->level.LoadFromFile(levelToOpen);
+			mode = EditorMode::MoveView;
 		}
 		return;
 	}
@@ -175,13 +185,13 @@ void Editor::Update(float dt) {
 				}
 			}
 			if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-				if (mouseWorldPos.x > gGame->level.cameraBounds.lo.x) {
-					gGame->level.cameraBounds.hi.x = mouseWorldPos.x;
+				if (mouseWorldPos.x - 1 > gGame->level.cameraBounds.lo.x) {
+					gGame->level.cameraBounds.hi.x = mouseWorldPos.x - 1;
 				} else {
 					gGame->level.cameraBounds.hi.x = gGame->level.cameraBounds.lo.x;
 				}
-				if (mouseWorldPos.y > gGame->level.cameraBounds.lo.y) {
-					gGame->level.cameraBounds.hi.y = mouseWorldPos.y;
+				if (mouseWorldPos.y - 1 > gGame->level.cameraBounds.lo.y) {
+					gGame->level.cameraBounds.hi.y = mouseWorldPos.y - 1;
 				} else {
 					gGame->level.cameraBounds.hi.y = gGame->level.cameraBounds.lo.y;
 				}
@@ -189,6 +199,7 @@ void Editor::Update(float dt) {
 		}
 		break;
 	case EditorMode::EditTileSet:
+	case EditorMode::OpenLevel:
 		break;
 	}
 
@@ -210,9 +221,18 @@ void Editor::Update(float dt) {
 	if (IsKeyPressed(KEY_X)) {
 		mode = EditorMode::DeleteObjects;
 	}
+	if (IsKeyPressed(KEY_O)) {
+		levelToOpen = "";
+		mode = EditorMode::OpenLevel;
+	}
 
 	if (IsKeyPressed(KEY_A)) {
 		snapToGrid = !snapToGrid;
+	}
+	if (IsKeyPressed(KEY_S)) {
+		if (gGame->level.loadedLevel != "") {
+			gGame->level.StoreInFile(gGame->level.loadedLevel);
+		}
 	}
 
 	gGame->level.DeletionPass();
@@ -239,6 +259,9 @@ void Editor::Draw(void) {
 	int line = 0;
 	int lh = 13;
 	DrawTextOutline(TextFormat("-* Level: [%s] *-", gGame->level.loadedLevel.c_str()), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	if (mode == EditorMode::OpenLevel) {
+		DrawTextOutline(TextFormat("Level to open: [%s]", levelToOpen.c_str()), 5, 5+(line++)*lh, 10, WHITE, BLACK);
+	}
 	if (mode == EditorMode::MoveObjects
 			|| mode == EditorMode::MoveCameraBounds
 			|| mode == EditorMode::AddTiles) {

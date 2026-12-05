@@ -30,7 +30,6 @@ bool Level::LoadFromFile(std::string levelName) {
 	loadedLevel = levelName;
 
 	if (levelName == "") {
-		isLoadedSuccessfully = false;
 		return false;
 	}
 
@@ -39,16 +38,14 @@ bool Level::LoadFromFile(std::string levelName) {
 	pugi::xml_document doc;
 	pugi::xml_parse_result result = doc.load_file(filename.c_str());
 	if (!result) {
-		TraceLog(LOG_ERROR, "LEVEL: [%s] XML error while loading: %s", levelName, result.description());
-		isLoadedSuccessfully = false;
+		TraceLog(LOG_ERROR, "LEVEL: [%s] XML error while loading: %s", levelName.c_str(), result.description());
 		return false;
 	}
 
 	pugi::xml_node topNode = doc.first_child();
 
 	if (strcmp(topNode.name(), "level") != 0) {
-		TraceLog(LOG_ERROR, "LEVEL: [%s] Top level node is not `level'", levelName, result.description());
-		isLoadedSuccessfully = false;
+		TraceLog(LOG_ERROR, "LEVEL: [%s] Top level node is not `level'", levelName.c_str(), result.description());
 		return false;
 	}
 
@@ -57,7 +54,7 @@ bool Level::LoadFromFile(std::string levelName) {
 	pugi::xml_attribute cameraBoundsAttr = topNode.attribute("cameraBounds");
 
 	if (!cameraBoundsAttr) {
-		TraceLog(LOG_WARNING, "LEVEL: [%s] camera bounds not set", levelName);
+		TraceLog(LOG_WARNING, "LEVEL: [%s] camera bounds not set", levelName.c_str());
 	} else {
 		std::istringstream strStream = std::istringstream(cameraBoundsAttr.value());
 		strStream >> cameraBounds.lo.x >> cameraBounds.lo.y
@@ -89,8 +86,7 @@ bool Level::LoadFromFile(std::string levelName) {
 		}
 	}
 
-	isLoadedSuccessfully = false;
-	return false;
+	return true;
 }
 
 bool Level::StoreInFile(std::string levelName) {
@@ -138,7 +134,7 @@ void Level::Clear(void) {
 	solids.clear();
 
 	bgLayers.clear();
-	cameraBounds = {{0, 0}, {0, 0}};
+	cameraBounds = {{0, 0}, {Game::WIDTH - 1, Game::HEIGHT - 1}};
 	cameraPosition = {0, 0};
 	gravity = {0, 288*5}; /* reference constant acceleration */
 	wind = {0, 0}; /* reference constant velocity */
@@ -310,8 +306,9 @@ void Level::DrawDebugBoxes(Vector2 camPos) {
 	for (auto &solid : solids) {
 		Rectangle rec = solid->GetHitboxTranslated().AsRec();
 		DrawRectangleLinesEx(rec, 1.0f, BLUE);
-		DrawRectangleLinesEx(gGame->level.cameraBounds.AsRec(), 1, MAGENTA);
 	}
+
+	DrawRectangleLinesEx(gGame->level.cameraBounds.AsRec(), 1, MAGENTA);
 	EndMode2D();
 }
 
